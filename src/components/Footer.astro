@@ -1,13 +1,15 @@
 ---
 import { getEntry } from 'astro:content';
+import { LICENSE } from '../consts';
 
 const today = new Date();
 const profile = await getEntry('settings', 'profile');
 ---
 
 <footer data-pagefind-ignore>
-	<span>&copy; {today.getFullYear()} {profile.data.name}</span>
+	<div class="ornament" aria-hidden="true"><span></span><i class="seal">Σ</i><span></span></div>
 	<div class="links">
+		<a href="/about">关于</a>
 		<a href="/rss.xml">RSS</a>
 		{
 			profile.data.socials.map((s) => (
@@ -17,20 +19,49 @@ const profile = await getEntry('settings', 'profile');
 			))
 		}
 	</div>
+	<p class="license">
+		本站文章与 PDF 为个人结合相关资料的学习整理与创作，采用
+		<a href={LICENSE.url} target="_blank" rel="license noopener noreferrer">{LICENSE.name}</a>
+		协议发布：<strong>仅限学习交流，严禁任何形式的商业使用</strong>；转载请署名并注明出处。
+	</p>
+	<p class="copy">&copy; {today.getFullYear()} {profile.data.name}</p>
 </footer>
 <style>
 	footer {
-		padding: 1.8em 1em;
-		border-top: 1px solid var(--border);
-		color: var(--text-soft);
+		padding: 2.2em 1.2em 2.6em;
+		color: var(--text-faint);
 		text-align: center;
-		font-size: 0.9em;
+		font-size: 0.85em;
+		line-height: 1.8;
+	}
+	.ornament {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 1em;
+		max-width: 22em;
+		margin: 0 auto 1.3em;
+	}
+	.ornament span {
+		flex: 1;
+		height: 1px;
+		background: linear-gradient(90deg, transparent, var(--border-strong));
+	}
+	.ornament span:last-child {
+		background: linear-gradient(90deg, var(--border-strong), transparent);
+	}
+	.ornament .seal {
+		font-style: normal;
+		font-size: 0.8em;
+		opacity: 0.85;
 	}
 	.links {
 		display: flex;
 		justify-content: center;
-		gap: 1.2em;
-		margin-top: 0.5em;
+		flex-wrap: wrap;
+		gap: 0.4em 1.6em;
+		margin-bottom: 0.8em;
+		letter-spacing: 0.08em;
 	}
 	.links a {
 		color: var(--text-soft);
@@ -38,5 +69,20 @@ const profile = await getEntry('settings', 'profile');
 	}
 	.links a:hover {
 		color: var(--accent);
+	}
+	.license {
+		max-width: 38em;
+		margin: 0 auto 0.4em;
+	}
+	.license a {
+		color: var(--text-soft);
+	}
+	.license strong {
+		color: var(--text-soft);
+		font-weight: 600;
+	}
+	.copy {
+		margin: 0;
+		letter-spacing: 0.1em;
 	}
 </style>

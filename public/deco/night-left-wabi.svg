@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 560" fill="none">
+	<defs>
+		<!-- 月夜玄墨淡晕 -->
+		<radialGradient id="moon-glow" cx="38%" cy="28%" r="44%">
+			<stop offset="0%" stop-color="#dfca92" stop-opacity="0.22" />
+			<stop offset="45%" stop-color="#b9a0d2" stop-opacity="0.1" />
+			<stop offset="100%" stop-color="#b9a0d2" stop-opacity="0" />
+		</radialGradient>
+		<radialGradient id="wisteria-glow" cx="36%" cy="54%" r="48%">
+			<stop offset="0%" stop-color="#a88ac7" stop-opacity="0.16" />
+			<stop offset="65%" stop-color="#7c6399" stop-opacity="0.06" />
+			<stop offset="100%" stop-color="#7c6399" stop-opacity="0" />
+		</radialGradient>
+		<radialGradient id="tome-glow" cx="35%" cy="84%" r="42%">
+			<stop offset="0%" stop-color="#b56b72" stop-opacity="0.14" />
+			<stop offset="70%" stop-color="#5d5278" stop-opacity="0.05" />
+			<stop offset="100%" stop-color="#5d5278" stop-opacity="0" />
+		</radialGradient>
+		<linearGradient id="moon-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+			<stop offset="0%" stop-color="#f2e2b6" stop-opacity="0.92" />
+			<stop offset="100%" stop-color="#c9ad6f" stop-opacity="0.72" />
+		</linearGradient>
+		<linearGradient id="petal-lilac" x1="0%" y1="0%" x2="100%" y2="100%">
+			<stop offset="0%" stop-color="#d8c5ec" stop-opacity="0.72" />
+			<stop offset="100%" stop-color="#8b6fa8" stop-opacity="0.42" />
+		</linearGradient>
+		<linearGradient id="grimoire-indigo" x1="0%" y1="0%" x2="100%" y2="100%">
+			<stop offset="0%" stop-color="#4e587a" stop-opacity="0.75" />
+			<stop offset="100%" stop-color="#2c324a" stop-opacity="0.6" />
+		</linearGradient>
+		<linearGradient id="grimoire-rose" x1="0%" y1="0%" x2="100%" y2="100%">
+			<stop offset="0%" stop-color="#8f535b" stop-opacity="0.72" />
+			<stop offset="100%" stop-color="#572f36" stop-opacity="0.56" />
+		</linearGradient>
+		<filter id="night-blur" x="-25%" y="-25%" width="150%" height="150%">
+			<feGaussianBlur stdDeviation="10" />
+		</filter>
+		<filter id="soft-edge" x="-15%" y="-15%" width="130%" height="130%">
+			<feGaussianBlur stdDeviation="0.5" />
+		</filter>
+	</defs>
+
+	<!-- 柔和月晕与藤紫氛围光 -->
+	<ellipse cx="105" cy="155" rx="95" ry="95" fill="url(#moon-glow)" filter="url(#night-blur)" />
+	<ellipse cx="95" cy="300" rx="110" ry="135" fill="url(#wisteria-glow)" filter="url(#night-blur)" />
+	<ellipse cx="95" cy="475" rx="105" ry="80" fill="url(#tome-glow)" filter="url(#night-blur)" />
+
+	<!-- 极细星轨 / 大图书馆天体仪几何环（呼应数理与帕秋莉的魔法阵） -->
+	<g opacity="0.34" stroke="#d8c08a">
+		<circle cx="96" cy="166" r="68" stroke-width="0.75" stroke-dasharray="2 5" />
+		<circle cx="96" cy="166" r="46" stroke-width="0.65" opacity="0.75" />
+		<ellipse cx="96" cy="166" rx="84" ry="26" transform="rotate(-24 96 166)" stroke-width="0.7" opacity="0.7" />
+		<path d="M 96 86 L 96 106 M 96 226 L 96 246 M 16 166 L 36 166 M 156 166 L 176 166" stroke-width="0.65" opacity="0.6" />
+	</g>
+
+	<!-- 帕秋莉弦月徽记 -->
+	<path
+		d="M 106 130 C 86 134, 72 150, 74 170 C 76 190, 94 204, 114 202 C 98 197, 88 184, 88 168 C 88 152, 95 138, 106 130 Z"
+		fill="url(#moon-gold)"
+	/>
+
+	<!-- 垂落的淡紫藤花蔓（物哀垂影） -->
+	<path
+		d="M 18 194 C 54 204, 86 220, 128 214 C 158 210, 184 198, 206 186"
+		stroke="#9a82b5"
+		stroke-width="1.3"
+		stroke-linecap="round"
+		opacity="0.46"
+	/>
+	<g filter="url(#soft-edge)">
+		<!-- 第一串藤花 -->
+		<path d="M 62 208 C 60 248, 56 292, 54 334" stroke="#9a82b5" stroke-width="0.85" opacity="0.4" />
+		<ellipse cx="56" cy="222" rx="7" ry="4.5" transform="rotate(-18 56 222)" fill="url(#petal-lilac)" />
+		<ellipse cx="67" cy="232" rx="6.5" ry="4" transform="rotate(20 67 232)" fill="url(#petal-lilac)" />
+		<ellipse cx="54" cy="244" rx="6.2" ry="3.8" transform="rotate(-16 54 244)" fill="url(#petal-lilac)" />
+		<ellipse cx="64" cy="256" rx="5.6" ry="3.5" transform="rotate(18 64 256)" fill="url(#petal-lilac)" />
+		<ellipse cx="53" cy="270" rx="5" ry="3.2" transform="rotate(-12 53 270)" fill="url(#petal-lilac)" opacity="0.88" />
+		<ellipse cx="61" cy="284" rx="4.4" ry="2.8" transform="rotate(14 61 284)" fill="url(#petal-lilac)" opacity="0.8" />
+		<ellipse cx="54" cy="298" rx="3.8" ry="2.4" fill="url(#petal-lilac)" opacity="0.7" />
+		<ellipse cx="56" cy="314" rx="3" ry="2" fill="url(#petal-lilac)" opacity="0.58" />
+
+		<!-- 第二串藤花 -->
+		<path d="M 124 214 C 122 250, 124 282, 120 310" stroke="#9a82b5" stroke-width="0.8" opacity="0.36" />
+		<ellipse cx="118" cy="226" rx="6" ry="3.8" transform="rotate(-14 118 226)" fill="url(#petal-lilac)" opacity="0.9" />
+		<ellipse cx="129" cy="237" rx="5.5" ry="3.4" transform="rotate(18 129 237)" fill="url(#petal-lilac)" opacity="0.84" />
+		<ellipse cx="119" cy="250" rx="5" ry="3" transform="rotate(-12 119 250)" fill="url(#petal-lilac)" opacity="0.76" />
+		<ellipse cx="126" cy="264" rx="4.2" ry="2.6" transform="rotate(14 126 264)" fill="url(#petal-lilac)" opacity="0.68" />
+		<ellipse cx="120" cy="278" rx="3.4" ry="2.2" fill="url(#petal-lilac)" opacity="0.56" />
+		<ellipse cx="122" cy="294" rx="2.8" ry="1.8" fill="url(#petal-lilac)" opacity="0.45" />
+
+		<!-- 第三串微藤 -->
+		<path d="M 176 200 C 176 226, 174 248, 172 266" stroke="#9a82b5" stroke-width="0.7" opacity="0.3" />
+		<ellipse cx="172" cy="212" rx="4.5" ry="2.8" transform="rotate(-14 172 212)" fill="url(#petal-lilac)" opacity="0.7" />
+		<ellipse cx="179" cy="224" rx="4" ry="2.5" transform="rotate(16 179 224)" fill="url(#petal-lilac)" opacity="0.6" />
+		<ellipse cx="173" cy="238" rx="3.2" ry="2" fill="url(#petal-lilac)" opacity="0.48" />
+	</g>
+
+	<!-- 左下静置的大图书馆古籍与丝带书签 -->
+	<g transform="translate(12, 446)" opacity="0.9">
+		<!-- 底层绀青大典 -->
+		<path d="M 6 60 L 118 42 L 156 64 L 44 84 Z" fill="url(#grimoire-indigo)" stroke="#8c96bf" stroke-width="0.9" stroke-opacity="0.4" />
+		<path d="M 6 60 L 6 74 L 44 98 L 44 84 Z" fill="#d9cfbf" fill-opacity="0.32" stroke="#9e958a" stroke-width="0.8" stroke-opacity="0.35" />
+		<path d="M 44 84 L 156 64 L 156 78 L 44 98 Z" fill="#c7bca9" fill-opacity="0.26" stroke="#9e958a" stroke-width="0.8" stroke-opacity="0.32" />
+		<!-- 烫金细边 -->
+		<path d="M 22 61 L 114 47 L 140 62 L 48 77 Z" stroke="#dfca92" stroke-width="0.7" stroke-opacity="0.42" />
+
+		<!-- 上层绛红精装书 -->
+		<path d="M 24 34 L 122 18 L 154 36 L 56 54 Z" fill="url(#grimoire-rose)" stroke="#c7888f" stroke-width="0.9" stroke-opacity="0.42" />
+		<path d="M 24 34 L 24 46 L 56 65 L 56 54 Z" fill="#e5dccb" fill-opacity="0.36" stroke="#a69c90" stroke-width="0.8" stroke-opacity="0.35" />
+		<path d="M 56 54 L 154 36 L 154 47 L 56 65 Z" fill="#d6cbb7" fill-opacity="0.28" stroke="#a69c90" stroke-width="0.8" stroke-opacity="0.32" />
+		<!-- 封皮六芒星与月纹微刻 -->
+		<circle cx="88" cy="36" r="8" stroke="#dfca92" stroke-width="0.75" stroke-opacity="0.52" />
+		<polygon points="88,29 94,40 82,40" stroke="#dfca92" stroke-width="0.65" stroke-opacity="0.45" />
+		<polygon points="88,43 94,32 82,32" stroke="#dfca92" stroke-width="0.65" stroke-opacity="0.45" />
+		<!-- 垂下的金色丝带书签 -->
+		<path d="M 104 45 C 110 62, 108 78, 114 96 L 109 92 L 105 97 C 102 80, 102 64, 98 46 Z" fill="#dfca92" opacity="0.62" />
+	</g>
+
+	<!-- 微光星尘与飘零花瓣 -->
+	<circle cx="152" cy="118" r="1.6" fill="#f0dfb2" opacity="0.7" />
+	<circle cx="48" cy="144" r="1.2" fill="#d6c0ed" opacity="0.6" />
+	<circle cx="174" cy="306" r="1.5" fill="#f0dfb2" opacity="0.52" />
+	<circle cx="90" cy="368" r="1.3" fill="#d6c0ed" opacity="0.5" />
+	<circle cx="146" cy="402" r="1.2" fill="#f0dfb2" opacity="0.46" />
+	<ellipse cx="102" cy="396" rx="4.5" ry="2.2" transform="rotate(-24 102 396)" fill="#c9b1e2" opacity="0.42" />
+	<ellipse cx="164" cy="364" rx="3.8" ry="2" transform="rotate(32 164 364)" fill="#b99bd6" opacity="0.36" />
+</svg>

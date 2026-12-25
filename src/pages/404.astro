@@ -6,9 +6,11 @@ import { SITE_TITLE } from '../consts';
 <Base title={`页面不存在 · ${SITE_TITLE}`} description="页面不存在">
 	<div class="lost">
 		<div class="code">404</div>
+		<p class="poem">落花无言，此页已随风而去。</p>
 		<p>页面不存在或已被移动。</p>
-		<p>
-			<a href="/">← 返回首页</a>
+		<p class="actions">
+			<a class="btn primary" href="/">返回首页</a>
+			<button type="button" class="btn" data-search-open>站内搜索</button>
 		</p>
 	</div>
 </Base>
@@ -16,16 +18,30 @@ import { SITE_TITLE } from '../consts';
 <style>
 	.lost {
 		text-align: center;
-		padding: 3em 0;
+		padding: 4em 0 3em;
 	}
 	.code {
-		font-size: 4em;
-		font-weight: 700;
-		color: var(--accent);
+		font-family: var(--font-serif);
+		font-size: 4.5em;
+		font-weight: 600;
+		letter-spacing: 0.2em;
+		color: var(--text-faint);
 		line-height: 1;
-		margin-bottom: 0.4em;
+		margin-bottom: 0.5em;
+	}
+	.poem {
+		font-family: var(--font-serif);
+		font-size: 1.15em;
+		color: var(--text);
+		letter-spacing: 0.15em;
 	}
 	.lost p {
 		color: var(--text-soft);
+	}
+	.actions {
+		display: flex;
+		justify-content: center;
+		gap: 0.7em;
+		margin-top: 1.6em;
 	}
 </style>

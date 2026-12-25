@@ -20,8 +20,13 @@ const tags = [...new Set(all.flatMap((w) => w.entry.data.tags))].sort();
 ---
 
 <Base wide title={`全部作品 · ${SITE_TITLE}`} description="全部作品的聚合列表，可按标签筛选">
-	<h1>全部作品</h1>
-	<p class="desc">{all.length} 篇 · 按发布时间倒序</p>
+	<header class="list-head">
+		<span class="seal" aria-hidden="true">全</span>
+		<div>
+			<h1>全部作品</h1>
+			<p class="desc">{all.length} 篇 · 按发布时间倒序 · 点击标签筛选</p>
+		</div>
+	</header>
 
 	{
 		tags.length > 0 && (
@@ -38,60 +43,9 @@ const tags = [...new Set(all.flatMap((w) => w.entry.data.tags))].sort();
 		)
 	}
 
-	<div class="list" id="work-list">
-		{
-			all.map((w) => (
-				<WorkCard
-					href={`/${w.name}/${w.entry.id}/`}
-					entry={w.entry}
-					collectionLabel={w.label}
-				/>
-			))
-		}
-		{all.length === 0 && <p class="empty">还没有公开作品。</p>}
+	<div class="work-list" id="work-list">
+		{all.map((w) => <WorkCard href={`/${w.name}/${w.entry.id}/`} entry={w.entry} collectionLabel={w.label} />)}
 	</div>
+	{all.length === 0 && <div class="list-empty"><p class="poem">此处尚是一页留白。</p></div>}
 	<script is:inline src="/filter.js" defer></script>
 </Base>
-
-<style>
-	h1 {
-		font-size: 1.8em;
-		margin-bottom: 0.2em;
-	}
-	.desc {
-		color: var(--text-soft);
-		margin-bottom: 1.2em;
-	}
-	.tag-filter {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5em;
-		margin-bottom: 1.3em;
-	}
-	.tag-chip {
-		padding: 0.15em 0.9em;
-		border: 1px solid var(--border);
-		border-radius: 999px;
-		background: var(--bg);
-		color: var(--text-soft);
-		font-size: 0.85em;
-	}
-	.tag-chip:hover {
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-	.tag-chip.active {
-		background: var(--accent);
-		border-color: var(--accent);
-		color: var(--bg);
-	}
-	.list {
-		display: grid;
-		gap: 1em;
-	}
-	.empty {
-		color: var(--text-soft);
-		text-align: center;
-		padding: 2em 0;
-	}
-</style>

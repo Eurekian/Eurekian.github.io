@@ -16,12 +16,17 @@ const works = (await getCollection(meta.name, ({ data }) => !data.draft)).sort(
 const tags = [...new Set(works.flatMap((w) => w.data.tags))].sort();
 ---
 
-<Base title={`${meta.label} · ${SITE_TITLE}`} description={meta.description}>
-	<h1>{meta.label}</h1>
-	<p class="desc">{meta.description}</p>
+<Base wide title={`${meta.label} · ${SITE_TITLE}`} description={meta.description}>
+	<header class="list-head">
+		<span class="seal" aria-hidden="true">{meta.seal}</span>
+		<div>
+			<h1>{meta.label}</h1>
+			<p class="desc">{meta.description} · {works.length} 篇</p>
+		</div>
+	</header>
 
 	{
-		tags.length > 0 && (
+		tags.length > 1 && (
 			<div class="tag-filter" role="group" aria-label="按标签筛选">
 				<button type="button" class="tag-chip active" data-tag="all">
 					全部
@@ -35,56 +40,16 @@ const tags = [...new Set(works.flatMap((w) => w.data.tags))].sort();
 		)
 	}
 
-	<div class="list" id="work-list">
-		{
-			works.map((w) => (
-				<WorkCard href={`/${meta.name}/${w.id}/`} entry={w} collectionLabel={meta.label} />
-			))
-		}
-		{works.length === 0 && <p class="empty">该分类暂无公开作品。</p>}
+	<div class="work-list" id="work-list">
+		{works.map((w) => <WorkCard href={`/${meta.name}/${w.id}/`} entry={w} collectionLabel={meta.label} />)}
 	</div>
+	{
+		works.length === 0 && (
+			<div class="list-empty">
+				<p class="poem">此处尚是一页留白。</p>
+				<p>「{meta.label}」分类的作品正在整理中，不妨先看看<a href="/works">其他作品</a>。</p>
+			</div>
+		)
+	}
 	<script is:inline src="/filter.js" defer></script>
 </Base>
-
-<style>
-	h1 {
-		font-size: 1.8em;
-		margin-bottom: 0.2em;
-	}
-	.desc {
-		color: var(--text-soft);
-		margin-bottom: 1.2em;
-	}
-	.tag-filter {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5em;
-		margin-bottom: 1.3em;
-	}
-	.tag-chip {
-		padding: 0.15em 0.9em;
-		border: 1px solid var(--border);
-		border-radius: 999px;
-		background: var(--bg);
-		color: var(--text-soft);
-		font-size: 0.85em;
-	}
-	.tag-chip:hover {
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-	.tag-chip.active {
-		background: var(--accent);
-		border-color: var(--accent);
-		color: var(--bg);
-	}
-	.list {
-		display: grid;
-		gap: 1em;
-	}
-	.empty {
-		color: var(--text-soft);
-		text-align: center;
-		padding: 2em 0;
-	}
-</style>

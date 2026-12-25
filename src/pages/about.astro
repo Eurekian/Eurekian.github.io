@@ -1,17 +1,27 @@
 ---
 import Base from '../layouts/Base.astro';
-import { SITE_TITLE } from '../consts';
+import { LICENSE, SITE_TITLE } from '../consts';
 import { getEntry } from 'astro:content';
 
 const d = (await getEntry('settings', 'profile')).data;
+const ISSUES = 'https://github.com/Eurekian/Eurekian.github.io/issues';
 ---
 
 <Base title={`关于 · ${SITE_TITLE}`} description={d.tagline}>
-	<h1>关于</h1>
-	<div class="card">
-		<h2>{d.name}</h2>
-		<p class="tagline">{d.tagline}</p>
-		<p>{d.bio}</p>
+	<header class="page-head">
+		<p class="eyebrow">About</p>
+		<h1>关于</h1>
+	</header>
+
+	<section class="profile">
+		<div class="who">
+			<span class="seal big" aria-hidden="true">Σ</span>
+			<div>
+				<h2>{d.name}</h2>
+				<p class="tagline">{d.tagline}</p>
+			</div>
+		</div>
+		<p class="bio">{d.bio}</p>
 		{
 			d.research.length > 0 && (
 				<div class="chips" aria-label="方向">
@@ -21,93 +31,140 @@ const d = (await getEntry('settings', 'profile')).data;
 				</div>
 			)
 		}
-		{
-			(d.email || d.socials.length > 0) && (
-				<div class="contact">
-					{d.email && (
-						<a href={`mailto:${d.email}`}>{d.email}</a>
-					)}
-					{d.socials.map((s) => (
-						<a href={s.url} target="_blank" rel="noopener noreferrer">
-							{s.label}
-						</a>
-					))}
-				</div>
-			)
-		}
-	</div>
-	<div class="card credits">
-		<h2>图片来源与致谢</h2>
+		<div class="contact">
+			{d.email && <a class="btn" href={`mailto:${d.email}`}>{d.email}</a>}
+			{
+				d.socials.map((s) => (
+					<a class="btn" href={s.url} target="_blank" rel="noopener noreferrer">
+						{s.label}
+					</a>
+				))
+			}
+			<a class="btn" href={ISSUES} target="_blank" rel="noopener noreferrer">留言 / 反馈</a>
+		</div>
+	</section>
+
+	<section class="block">
+		<h2>关于本站</h2>
 		<p>
-			本站左右两侧的装饰插画使用的是东方 Project 相关二次创作作品：
+			这里收录我的数学笔记、物理与计算项目、代码作品与文章。内容均为个人结合教材、文献与公开资料的学习整理与创作，部分附有 PDF
+			原版与源码，欢迎下载学习。
 		</p>
+		<p>
+			全站内容采用 <a href={LICENSE.url} target="_blank" rel="license noopener noreferrer">{LICENSE.full}（{LICENSE.name}）</a>：
+			可在注明出处的前提下用于个人学习与非商业交流；<strong>严禁任何形式的商业使用</strong>。
+		</p>
+		<p>如果某篇笔记对你有帮助，欢迎到对应的 GitHub 仓库点一颗 Star ★，这是对我持续更新最大的鼓励。</p>
+	</section>
+
+	<section class="block credits">
+		<h2>图片来源与致谢</h2>
+		<p>宽屏下页面两侧的装饰插画为东方 Project 相关二次创作：</p>
 		<ul>
-			<li>夜间模式：帕秋莉·诺蕾姬与书堆，画师 <code>@Kosu</code>（2026.8）。</li>
-			<li>白天模式：古明地恋与书堆，画师信息整理中，确认后补全。</li>
+			<li>夜间模式右侧：帕秋莉·诺蕾姬与书堆，画师 <code>@Kosu</code>（2026.8）。</li>
+			<li>白天模式右侧：古明地恋，画师信息正在确认中；如您是作者，请通过上方「留言 / 反馈」联系我补充署名或撤下。</li>
+			<li>左侧书卷、蔷薇与藤花小景为本站原创矢量绘制。</li>
 		</ul>
 		<p>
-			东方 Project 原作及角色版权归上海爱丽丝幻乐团（ZUN）所有，本站为非商业个人用途，仅在页面边缘做装饰性展示。若您是权利人并希望本站调整或撤下相关图片，请通过上方联系方式告知。
+			东方 Project 原作及角色版权归上海爱丽丝幻乐团（ZUN）所有。本站为非商业个人用途，装饰仅在页面边缘展示，可通过顶栏的叶片按钮随时关闭。若您是权利人并希望调整或撤下相关图片，请通过上方方式告知。
 		</p>
-	</div>
-	<p class="note">个人信息可在管理后台随时修改，修改后站点自动更新。</p>
+	</section>
 </Base>
 
 <style>
+	.page-head {
+		margin-bottom: 2em;
+	}
+	.eyebrow {
+		margin: 0 0 0.4em;
+		color: var(--accent);
+		font-size: 0.8em;
+		letter-spacing: 0.4em;
+		text-transform: uppercase;
+	}
 	h1 {
-		font-size: 1.8em;
-		margin-bottom: 0.8em;
+		margin: 0;
+		letter-spacing: 0.2em;
 	}
-	.card {
-		padding: 1.6em 1.8em;
+	.profile {
+		padding: 1.8em 2em;
 		border: 1px solid var(--border);
-		border-radius: 12px;
+		border-radius: var(--radius);
+		background: var(--surface);
 	}
-	.card h2 {
-		margin-bottom: 0.1em;
+	.who {
+		display: flex;
+		align-items: center;
+		gap: 1em;
+		margin-bottom: 1em;
+	}
+	.seal.big {
+		width: 2.4em;
+		height: 2.4em;
+		font-size: 1.2em;
+	}
+	.who h2 {
+		margin: 0;
+		font-size: 1.45em;
+		letter-spacing: 0.08em;
 	}
 	.tagline {
+		margin: 0;
 		color: var(--accent);
-		margin-bottom: 1em;
+		font-size: 0.88em;
+		letter-spacing: 0.2em;
+	}
+	.bio {
+		color: var(--text-soft);
+		line-height: 2;
 	}
 	.chips {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.5em;
-		margin: 0.8em 0;
+		margin: 0.8em 0 1.2em;
 	}
 	.chips span {
-		padding: 0.1em 0.8em;
-		border: 1px solid var(--border);
-		border-radius: 999px;
-		font-size: 0.85em;
+		padding: 0.05em 0.85em;
+		border: 1px solid var(--border-strong);
+		border-radius: 3px;
+		font-size: 0.82em;
 		color: var(--text-soft);
+		letter-spacing: 0.1em;
 	}
 	.contact {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 1.2em;
-		margin-top: 1em;
+		gap: 0.6em;
+	}
+	.block {
+		margin-top: 2.6em;
+	}
+	.block h2 {
+		font-size: 1.15em;
+		letter-spacing: 0.25em;
+		padding-bottom: 0.5em;
+		border-bottom: 1px solid var(--border);
+		margin-bottom: 0.9em;
+	}
+	.block p,
+	.block li {
+		color: var(--text-soft);
 		font-size: 0.95em;
 	}
-	.note {
-		margin-top: 1.5em;
-		color: var(--text-soft);
-		font-size: 0.85em;
+	.block strong {
+		color: var(--text);
 	}
-	.credits {
-		margin-top: 1.5em;
-		font-size: 0.9em;
-	}
-	.credits h2 {
-		font-size: 1.1em;
-		margin-bottom: 0.5em;
+	.credits p,
+	.credits li {
+		font-size: 0.88em;
 	}
 	.credits ul {
-		margin: 0.5em 0;
-		padding-left: 1.4em;
+		padding-left: 1.3em;
 	}
-	.credits p {
-		margin: 0.4em 0;
-		color: var(--text-soft);
+	@media (max-width: 600px) {
+		.profile {
+			padding: 1.3em 1.2em;
+		}
 	}
 </style>

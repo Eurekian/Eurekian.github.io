@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import FormattedDate from '../components/FormattedDate.astro';
 import Base from './Base.astro';
+import { GITHUB_HOME, LICENSE, SEAL_BY_LABEL } from '../consts';
 
 type WorkEntry = CollectionEntry<'math' | 'physics' | 'code' | 'essays'>;
 
@@ -15,13 +16,31 @@ interface Props {
 
 const { entry, collection, label, prev, next } = Astro.props;
 const { title, description, pubDate, updatedDate, tags, math, githubUrl, pdfUrl } = entry.data;
+
+// 阅读时长估算：去掉公式/代码/标记后按中文 ~400 字/分钟
+const plain = (entry.body ?? '')
+	.replace(/```[\s\S]*?```/g, '')
+	.replace(/\$\$[\s\S]*?\$\$/g, '')
+	.replace(/\$[^$\n]*\$/g, ' ')
+	.replace(/[#>*_`|\-\[\]()!:{}]/g, '');
+const cjk = (plain.match(/[\u4e00-\u9fff]/g) || []).length;
+const words = (plain.replace(/[\u4e00-\u9fff]/g, ' ').match(/[A-Za-z0-9]+/g) || []).length;
+const minutes = Math.max(1, Math.round(cjk / 400 + words / 220));
+
+const pageURL = new URL(Astro.url.pathname, Astro.site).href;
+const starURL = githubUrl ?? GITHUB_HOME;
+const citation = `${title}. Eurekian, ${pubDate.getFullYear()}. ${pageURL} （${LICENSE.name}，仅限学习交流，禁止商用）`;
+const seal = SEAL_BY_LABEL[label] ?? '文';
 ---
 
-<Base wide title={title} description={description}>
+<Base wide title={title} description={description} type="article">
+	<Fragment slot="head">
+		{math && <link rel="stylesheet" href="/katex/katex.min.css" />}
+	</Fragment>
 	<article>
 		<header class="head">
 			<div class="meta">
-				<a class="label" href={`/${collection}`}>{label}</a>
+				<a class="label" href={`/${collection}`}><span class="seal" aria-hidden="true">{seal}</span>{label}</a>
 				<span aria-hidden="true">·</span>
 				<FormattedDate date={pubDate} />
 				{
@@ -31,13 +50,16 @@ const { title, description, pubDate, updatedDate, tags, math, githubUrl, pdfUrl 
 						</span>
 					)
 				}
+				<span aria-hidden="true">·</span>
+				<span>约 {minutes} 分钟</span>
 			</div>
 			<h1>{title}</h1>
+			<p class="lede">{description}</p>
 			{
 				tags.length > 0 && (
 					<div class="tags">
 						{tags.map((t) => (
-							<span>{t}</span>
+							<span>#{t}</span>
 						))}
 					</div>
 				)
@@ -45,12 +67,23 @@ const { title, description, pubDate, updatedDate, tags, math, githubUrl, pdfUrl 
 			{
 				(githubUrl || pdfUrl) && (
 					<div class="links">
-						{githubUrl && (
-							<a class="btn" href={githubUrl} target="_blank" rel="noopener noreferrer">
-								查看源码
+						{pdfUrl && (
+							<a class="btn primary" href={pdfUrl} download>
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19.5h14" />
+								</svg>
+								下载 PDF
 							</a>
 						)}
-						{pdfUrl && <a class="btn" href={pdfUrl}>下载 PDF</a>}
+						{githubUrl && (
+							<a class="btn" href={githubUrl} target="_blank" rel="noopener noreferrer">
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+									<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9Z" />
+								</svg>
+								源码 · Star
+							</a>
+						)}
+						<span class="dl-note">仅供个人学习 · 禁止商用（{LICENSE.name}）</span>
 					</div>
 				)
 			}
@@ -71,164 +104,289 @@ const { title, description, pubDate, updatedDate, tags, math, githubUrl, pdfUrl 
 			</div>
 		</div>
 
-		<nav class="pager" aria-label="相邻作品">
-			{prev ? <a href={`/${collection}/${prev.id}/`}>← 上一篇：{prev.data.title}</a> : <span></span>}
-			{next ? <a class="next" href={`/${collection}/${next.id}/`}>下一篇：{next.data.title} →</a> : <span></span>}
-		</nav>
+		<section class="afterword" aria-label="版权与支持" data-pagefind-ignore>
+			<div class="note license">
+				<div class="note-head">
+					<span class="seal" aria-hidden="true">印</span>
+					<h2>版权与使用须知</h2>
+				</div>
+				<p>
+					本文为作者个人结合相关教材、文献与资料的学习整理与创作，采用
+					<a href={LICENSE.url} target="_blank" rel="license noopener noreferrer">{LICENSE.full}（{LICENSE.name}）</a>。
+				</p>
+				<ul>
+					<li><strong>可以</strong>：个人学习、课堂与读书会交流、注明出处的非商业转载与笔记改编（改编作品须以相同协议发布）。</li>
+					<li><strong>禁止</strong>：任何形式的商业使用——包括售卖、付费课程/资料包、商业平台搬运引流等。</li>
+				</ul>
+				<button type="button" class="btn small" data-copy-text={citation}>复制引用信息</button>
+			</div>
+			<div class="note star">
+				<div class="note-head">
+					<span class="star-icon" aria-hidden="true">★</span>
+					<h2>若有所得</h2>
+				</div>
+				<p>
+					如果这篇笔记对你的学习有一点帮助，欢迎到{githubUrl ? '对应的 GitHub 仓库' : ' GitHub '}点亮一颗 Star
+					——这是对持续整理与更新最好的鼓励。
+				</p>
+				<a class="btn primary" href={starURL} target="_blank" rel="noopener noreferrer">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+						<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9Z" />
+					</svg>
+					{githubUrl ? '前往仓库 Star' : '前往 GitHub'}
+				</a>
+			</div>
+		</section>
+
+		{
+			(prev || next) && (
+				<nav class="pager" aria-label="相邻作品">
+					{prev ? (
+						<a href={`/${collection}/${prev.id}/`}>
+							<span class="dir">← 上一篇</span>
+							<span class="t">{prev.data.title}</span>
+						</a>
+					) : (
+						<span />
+					)}
+					{next ? (
+						<a class="next" href={`/${collection}/${next.id}/`}>
+							<span class="dir">下一篇 →</span>
+							<span class="t">{next.data.title}</span>
+						</a>
+					) : (
+						<span />
+					)}
+				</nav>
+			)
+		}
 	</article>
+	<script is:inline src="/toc.js" defer></script>
 </Base>
 
-<slot name="head" slot="head">
-	{math && <link rel="stylesheet" href="/katex/katex.min.css" />}
-</slot>
-
-<script is:inline src="/toc.js" defer></script>
-
 <style>
-	article {
-		display: block;
-	}
 	.head {
-		margin-bottom: 2em;
-		padding-bottom: 1.2em;
+		margin-bottom: 2.4em;
+		padding-bottom: 1.6em;
 		border-bottom: 1px solid var(--border);
 	}
 	.meta {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.5em;
-		font-size: 0.88em;
-		color: var(--text-soft);
+		gap: 0.55em;
+		font-size: 0.84em;
+		color: var(--text-faint);
+		letter-spacing: 0.04em;
 	}
 	.meta .label {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5em;
 		color: var(--accent);
 		font-weight: 600;
 		text-decoration: none;
 	}
 	h1 {
-		margin: 0.3em 0 0.4em;
-		font-size: 1.9em;
-		line-height: 1.35;
+		margin: 0.55em 0 0.45em;
+		font-size: 2em;
+		line-height: 1.4;
+	}
+	.lede {
+		max-width: 40em;
+		margin: 0 0 0.9em;
+		color: var(--text-soft);
+		font-size: 0.98em;
+		line-height: 1.85;
 	}
 	.updated {
-		color: var(--text-soft);
+		color: var(--text-faint);
 	}
 	.tags {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.4em;
-		margin-top: 0.4em;
-	}
-	.tags span {
-		padding: 0.05em 0.7em;
-		border: 1px solid var(--border);
-		border-radius: 999px;
-		font-size: 0.8em;
-		color: var(--text-soft);
+		gap: 0.3em 1em;
+		font-size: 0.82em;
+		color: var(--text-faint);
 	}
 	.links {
 		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
 		gap: 0.7em;
-		margin-top: 0.9em;
+		margin-top: 1.3em;
 	}
-	.btn {
-		padding: 0.3em 1em;
-		border: 1px solid var(--accent);
-		border-radius: 8px;
-		color: var(--accent);
-		text-decoration: none;
-		font-size: 0.9em;
-	}
-	.btn:hover {
-		background: var(--accent-weak);
+	.dl-note {
+		font-size: 0.78em;
+		color: var(--text-faint);
 	}
 	.body {
 		display: grid;
 		grid-template-columns: 11em 1fr;
-		gap: 2em;
+		gap: 2.6em;
 	}
-	/* 解除网格项 min-width:auto：正文宽窄由版心决定，
-	   表格/代码/公式各自在滚动容器里处理溢出 */
 	.body > .prose {
 		min-width: 0;
 	}
 	.toc {
-		font-size: 0.85em;
+		font-size: 0.84em;
 	}
 	.toc-title {
-		margin-bottom: 0.5em;
+		margin-bottom: 0.7em;
+		font-family: var(--font-serif);
 		font-weight: 600;
+		letter-spacing: 0.3em;
 		color: var(--text-soft);
 	}
 	#toc {
 		position: sticky;
-		top: 4.5em;
+		top: 5em;
 		display: flex;
 		flex-direction: column;
-		gap: 0.3em;
+		gap: 0.15em;
 		max-height: calc(100vh - 7em);
 		overflow-y: auto;
 	}
 	#toc :global(a) {
-		color: var(--text-soft);
+		padding: 0.2em 0 0.2em 0.8em;
+		border-left: 1px solid var(--border);
+		color: var(--text-faint);
+		line-height: 1.5;
 		text-decoration: none;
-		line-height: 1.45;
-		border-left: 2px solid var(--border);
-		padding-left: 0.7em;
+		transition:
+			color 0.2s var(--ease),
+			border-color 0.2s var(--ease);
 	}
 	#toc :global(a:hover) {
+		color: var(--text);
+	}
+	#toc :global(a.current) {
 		color: var(--accent);
-		border-left-color: var(--accent);
+		border-left: 2px solid var(--accent);
+		padding-left: calc(0.8em - 1px);
 	}
 	#toc :global(a.sub) {
-		padding-left: 1.6em;
+		padding-left: 1.7em;
 		font-size: 0.94em;
 	}
-	.pager {
-		display: flex;
-		justify-content: space-between;
+	#toc :global(a.sub.current) {
+		padding-left: calc(1.7em - 1px);
+	}
+
+	/* 文末：版权须知 + Star 引导 */
+	.afterword {
+		display: grid;
+		grid-template-columns: 1.35fr 1fr;
 		gap: 1em;
-		margin-top: 2.5em;
-		padding-top: 1.2em;
-		border-top: 1px solid var(--border);
+		margin-top: 3.5em;
+	}
+	.note {
+		padding: 1.3em 1.4em 1.4em;
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		background: var(--surface);
+		font-size: 0.88em;
+		line-height: 1.85;
+		color: var(--text-soft);
+	}
+	.note-head {
+		display: flex;
+		align-items: center;
+		gap: 0.6em;
+		margin-bottom: 0.6em;
+	}
+	.note h2 {
+		margin: 0;
+		font-size: 1.08em;
+		letter-spacing: 0.15em;
+	}
+	.note p {
+		margin: 0 0 0.6em;
+	}
+	.note ul {
+		margin: 0 0 1em;
+		padding-left: 1.2em;
+	}
+	.note li {
+		margin-bottom: 0.3em;
+	}
+	.note strong {
+		color: var(--text);
+	}
+	.btn.small {
+		padding: 0.3em 0.9em;
 		font-size: 0.9em;
 	}
+	.star-icon {
+		display: inline-grid;
+		place-items: center;
+		width: 1.6em;
+		height: 1.6em;
+		color: var(--gold);
+		font-size: 1.05em;
+	}
+
+	.pager {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 1em;
+		margin-top: 2em;
+	}
 	.pager a {
+		display: flex;
+		flex-direction: column;
+		gap: 0.2em;
+		padding: 0.9em 1.1em;
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
 		color: var(--text);
 		text-decoration: none;
+		transition: border-color 0.2s var(--ease);
 	}
 	.pager a:hover {
-		color: var(--accent);
+		border-color: var(--accent);
+	}
+	.pager .dir {
+		font-size: 0.78em;
+		color: var(--text-faint);
+		letter-spacing: 0.1em;
+	}
+	.pager .t {
+		font-size: 0.92em;
+		line-height: 1.5;
 	}
 	.pager .next {
-		margin-left: auto;
 		text-align: right;
 	}
+
 	.toc-mobile {
 		display: none;
 	}
 	@media (max-width: 960px) {
 		.toc-mobile {
 			display: block;
-			margin: 0 0 1.2em;
+			margin: 0 0 1.4em;
 			border: 1px solid var(--border);
-			border-radius: 10px;
-			background: var(--bg-soft);
+			border-radius: var(--radius);
+			background: var(--surface);
 		}
 		.toc-mobile summary {
-			padding: 0.55em 1em;
+			padding: 0.65em 1em;
 			font-weight: 600;
 			font-size: 0.92em;
+			letter-spacing: 0.2em;
 			cursor: pointer;
 			list-style: none;
 			display: flex;
 			justify-content: space-between;
 			align-items: center;
 		}
+		.toc-mobile summary::-webkit-details-marker {
+			display: none;
+		}
 		.toc-mobile summary::after {
 			content: '▾';
-			color: var(--text-soft);
+			color: var(--text-faint);
 		}
 		.toc-mobile[open] summary::after {
 			content: '▴';
@@ -236,9 +394,17 @@ const { title, description, pubDate, updatedDate, tags, math, githubUrl, pdfUrl 
 		.toc-mobile nav {
 			display: flex;
 			flex-direction: column;
-			gap: 0.35em;
-			padding: 0.3em 1em 0.8em;
+			gap: 0.2em;
+			padding: 0 1em 0.9em;
 			font-size: 0.9em;
+		}
+		.toc-mobile nav :global(a) {
+			padding: 0.35em 0;
+			color: var(--text-soft);
+			text-decoration: none;
+		}
+		.toc-mobile nav :global(a.sub) {
+			padding-left: 1.2em;
 		}
 		.body {
 			display: block;
@@ -247,7 +413,18 @@ const { title, description, pubDate, updatedDate, tags, math, githubUrl, pdfUrl 
 			display: none;
 		}
 		h1 {
-			font-size: 1.55em;
+			font-size: 1.6em;
+		}
+		.afterword {
+			grid-template-columns: 1fr;
+		}
+	}
+	@media (max-width: 560px) {
+		.pager {
+			grid-template-columns: 1fr;
+		}
+		.pager .next {
+			text-align: left;
 		}
 	}
 </style>

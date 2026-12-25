@@ -2,17 +2,18 @@
 //   标题 — /titles.json 客户端子串匹配（精确，零漏报零误报）
 //   正文 — Pagefind 本地索引（中文按分词匹配，建议搜词组）
 //   全部 — 标题命中在前 + 正文命中去重合并
-// 结果渲染：每条一行 = [分类徽标] 标题（命中处高亮）；仅正文来源附一行短摘要。
+// 结果渲染：每条一行 = [分类徽标] 标题（命中处高亮）；悬停/聚焦时行右侧浮出内容预览。
 (function () {
 	'use strict';
 
 	var MODES = ['all', 'title', 'body'];
-	var MODE_LABELS = { all: '全部', title: '标题', body: '正文' };
 	var mode = 'all';
 	var pagefind = null;
-	var pagefindLoading = false;
+	var pagefindPromise = null;
 	var titlesCache = null;
+	var titlesPromise = null;
 	var debounceTimer = undefined;
+	var searchSeq = 0;
 	var currentItems = [];
 
 	function ready(fn) {
@@ -33,6 +34,7 @@
 			backdrop.hidden = false;
 			dialog.hidden = false;
 			input.focus();
+			input.select();
 		}
 		function close() {
 			backdrop.hidden = true;
@@ -40,30 +42,29 @@
 			hidePopover();
 		}
 
-		/* ---------- 数据源 ---------- */
+		/* ---------- 数据源（共享并发加载 Promise，避免快速输入丢失结果） ---------- */
 
 		function ensurePagefind() {
 			if (pagefind) return Promise.resolve(pagefind);
-			if (pagefindLoading) return Promise.resolve(null);
-			pagefindLoading = true;
-			return import('/pagefind/pagefind.js')
+			if (pagefindPromise) return pagefindPromise;
+			pagefindPromise = import('/pagefind/pagefind.js')
 				.then(function (m) {
 					pagefind = m;
 					return m;
 				})
 				.catch(function () {
-					statusEl.textContent = '搜索索引加载失败，请刷新重试';
+					pagefindPromise = null;
 					return null;
-				})
-				.finally(function () {
-					pagefindLoading = false;
 				});
+			return pagefindPromise;
 		}
 
 		function ensureTitles() {
 			if (titlesCache) return Promise.resolve(titlesCache);
-			return fetch('/titles.json')
+			if (titlesPromise) return titlesPromise;
+			titlesPromise = fetch('/titles.json')
 				.then(function (r) {
+					if (!r.ok) throw new Error('HTTP ' + r.status);
 					return r.json();
 				})
 				.then(function (d) {
@@ -71,30 +72,40 @@
 					return titlesCache;
 				})
 				.catch(function () {
-					statusEl.textContent = '标题索引加载失败，请刷新重试';
+					titlesPromise = null;
 					return null;
 				});
+			return titlesPromise;
 		}
 
 		/* ---------- 两种检索 ---------- */
 
 		function searchTitleMode(q) {
 			return ensureTitles().then(function (items) {
-				if (!items) return [];
+				if (!items) return { items: [], error: '标题索引加载失败，请刷新重试' };
 				var ql = q.toLowerCase();
-				return items
-					.filter(function (i) {
-						return i.title.toLowerCase().indexOf(ql) !== -1;
-					})
-					.map(function (i) {
-						return { title: i.title, url: i.url, category: i.category, excerpt: null };
-					});
+				return {
+					items: items
+						.filter(function (i) {
+							return i.title.toLowerCase().indexOf(ql) !== -1;
+						})
+						.map(function (i) {
+							return {
+								title: i.title,
+								url: i.url,
+								category: i.category,
+								description: i.description || '',
+								excerpt: null,
+							};
+						}),
+					error: null,
+				};
 			});
 		}
 
 		function searchBodyMode(q) {
 			return ensurePagefind().then(function (pf) {
-				if (!pf) return [];
+				if (!pf) return { items: [], error: '正文索引加载失败（本地开发模式需先 npm run build）' };
 				return pf.search(q).then(function (res) {
 					return Promise.all(
 						res.results.slice(0, 8).map(function (r) {
@@ -103,16 +114,19 @@
 									title: (d.meta && d.meta.title) || '(无标题)',
 									url: d.url,
 									category: null,
+									description: '',
 									excerpt: trimExcerpt(d.excerpt || '', q),
 								};
 							});
 						})
-					);
+					).then(function (items) {
+						return { items: items, error: null };
+					});
 				});
 			});
 		}
 
-		// 摘要压缩：去掉标签、以命中词附近为中心截 ~40 字、单行
+		// 摘要压缩：去掉标签、以命中词附近为中心截 ~50 字
 		function trimExcerpt(html, q) {
 			var text = html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 			var i = text.toLowerCase().indexOf(q.toLowerCase());
@@ -138,9 +152,14 @@
 			);
 		}
 
-		// 每条结果独立卡片：分类徽标 + 标题。悬停/聚焦时由浮层展示关联内容。
-		function render(items, q) {
+		function render(items, q, errorMsg) {
 			currentItems = items;
+			hidePopover();
+			if (errorMsg && items.length === 0) {
+				statusEl.textContent = errorMsg;
+				resultsEl.innerHTML = '';
+				return;
+			}
 			statusEl.textContent = '共 ' + items.length + ' 条结果';
 			if (items.length === 0) {
 				resultsEl.innerHTML = '<div class="empty">没有匹配的内容。</div>';
@@ -149,13 +168,22 @@
 			resultsEl.innerHTML = items
 				.map(function (i, idx) {
 					var badge = i.category ? '<span class="badge">' + escapeHtml(i.category) + '</span>' : '';
-					return '<a class="hit" href="' + i.url + '" data-idx="' + idx + '">' + badge +
-						'<span class="hit-title">' + highlight(i.title, q) + '</span></a>';
+					return (
+						'<a class="hit" href="' +
+						i.url +
+						'" data-idx="' +
+						idx +
+						'">' +
+						badge +
+						'<span class="hit-title">' +
+						highlight(i.title, q) +
+						'</span></a>'
+					);
 				})
 				.join('');
 		}
 
-		/* ---------- 悬停浮层（行右侧，fixed 定位挂在 body，避免被弹窗滚动容器裁剪） ---------- */
+		/* ---------- 悬停浮层（行右侧，fixed 定位挂在 body） ---------- */
 
 		var popover = document.getElementById('search-popover');
 		var canHover = window.matchMedia && window.matchMedia('(hover: hover)').matches;
@@ -178,14 +206,12 @@
 			var pw;
 			var left;
 			if (rightSpace >= 180) {
-				// 右侧空间足够：行右侧浮出（宽度按剩余空间收缩，上限 320）
 				pw = Math.min(320, rightSpace);
 				left = r.right + gap;
 			} else if (leftSpace >= 180) {
 				pw = Math.min(320, leftSpace);
 				left = r.left - gap - pw;
 			} else {
-				// 两侧都窄（极窄视口）：贴边全宽
 				pw = window.innerWidth - 2 * margin;
 				left = margin;
 			}
@@ -223,30 +249,36 @@
 
 		function runSearch() {
 			var q = input.value.trim();
+			var seq = ++searchSeq;
 			if (q.length < 2) {
-				statusEl.textContent = '';
+				statusEl.textContent = q.length === 1 ? '请至少输入 2 个字符' : '';
 				resultsEl.innerHTML = '';
+				currentItems = [];
+				hidePopover();
 				return;
 			}
 			statusEl.textContent = '搜索中…';
 			var job;
-			if (mode === 'title') job = searchTitleMode(q);
-			else if (mode === 'body') job = searchBodyMode(q);
-			else {
-				// 全部：标题命中在前，正文命中去重合并
+			if (mode === 'title') {
+				job = searchTitleMode(q);
+			} else if (mode === 'body') {
+				job = searchBodyMode(q);
+			} else {
 				job = Promise.all([searchTitleMode(q), searchBodyMode(q)]).then(function (parts) {
 					var seen = {};
 					var merged = [];
-					parts[0].concat(parts[1]).forEach(function (item) {
+					parts[0].items.concat(parts[1].items).forEach(function (item) {
 						if (seen[item.url]) return;
 						seen[item.url] = true;
 						merged.push(item);
 					});
-					return merged;
+					var err = parts[0].error && parts[1].error ? parts[0].error : null;
+					return { items: merged, error: err };
 				});
 			}
-			job.then(function (items) {
-				render(items, q);
+			job.then(function (res) {
+				if (seq !== searchSeq) return;
+				render(res.items, q, res.error);
 			});
 		}
 

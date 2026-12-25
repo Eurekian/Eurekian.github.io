@@ -1,6 +1,7 @@
 ---
 import FormattedDate from './FormattedDate.astro';
 import type { CollectionEntry } from 'astro:content';
+import { SEAL_BY_LABEL } from '../consts';
 
 interface Props {
 	href: string;
@@ -9,72 +10,128 @@ interface Props {
 }
 
 const { href, entry, collectionLabel } = Astro.props;
-const { title, description, pubDate, tags, math } = entry.data;
+const { title, description, pubDate, tags, pdfUrl, githubUrl } = entry.data;
+const seal = SEAL_BY_LABEL[collectionLabel] ?? '文';
 ---
 
 <a class="card" href={href} data-tags={tags.join(' ')}>
-	<div class="meta">
-		<span class="label">{collectionLabel}</span>
-		<FormattedDate date={pubDate} />
-		{math && <span class="badge" title="含数学公式">∑</span>}
+	<span class="seal" aria-hidden="true">{seal}</span>
+	<div class="body">
+		<div class="meta">
+			<span class="label">{collectionLabel}</span>
+			<span class="dot" aria-hidden="true">·</span>
+			<FormattedDate date={pubDate} />
+			{pdfUrl && <span class="flag" title="提供 PDF 下载">PDF</span>}
+			{githubUrl && <span class="flag" title="附源码仓库">源码</span>}
+		</div>
+		<h3>{title}</h3>
+		<p>{description}</p>
+		{tags.length > 0 && <div class="tags">{tags.map((t) => <span>#{t}</span>)}</div>}
 	</div>
-	<h3>{title}</h3>
-	<p>{description}</p>
-	{tags.length > 0 && <div class="tags">{tags.map((t) => <span>{t}</span>)}</div>}
+	<span class="arrow" aria-hidden="true">→</span>
 </a>
 
 <style>
 	.card {
-		display: block;
-		padding: 1.1em 1.3em;
+		position: relative;
+		display: flex;
+		gap: 1.1em;
+		align-items: flex-start;
+		padding: 1.3em 1.4em;
 		border: 1px solid var(--border);
-		border-radius: 10px;
-		background: var(--bg);
+		border-radius: var(--radius);
+		background: var(--surface);
 		text-decoration: none;
 		color: var(--text);
 		transition:
-			border-color 0.15s ease,
-			box-shadow 0.15s ease;
+			border-color 0.25s var(--ease),
+			box-shadow 0.25s var(--ease),
+			transform 0.25s var(--ease);
 	}
 	.card:hover {
-		border-color: var(--accent);
+		border-color: var(--border-strong);
 		box-shadow: var(--box-shadow);
+		transform: translateY(-2px);
+		color: var(--text);
+	}
+	.seal {
+		margin-top: 0.3em;
+		font-size: 0.9em;
+	}
+	.body {
+		flex: 1;
+		min-width: 0;
 	}
 	.meta {
 		display: flex;
 		align-items: center;
-		gap: 0.7em;
-		font-size: 0.82em;
-		color: var(--text-soft);
+		flex-wrap: wrap;
+		gap: 0.5em;
+		font-size: 0.8em;
+		color: var(--text-faint);
+		letter-spacing: 0.04em;
 	}
 	.label {
 		color: var(--accent);
 		font-weight: 600;
 	}
-	.badge {
-		font-weight: 700;
+	.flag {
+		padding: 0 0.5em;
+		border: 1px solid var(--border-strong);
+		border-radius: 3px;
+		font-size: 0.88em;
+		line-height: 1.6;
+		color: var(--text-soft);
 	}
 	h3 {
-		margin: 0.35em 0 0.3em;
+		margin: 0.3em 0 0.35em;
 		font-size: 1.15em;
-		line-height: 1.4;
+		line-height: 1.45;
+		transition: color 0.2s var(--ease);
+	}
+	.card:hover h3 {
+		color: var(--accent-strong);
 	}
 	p {
-		margin: 0 0 0.5em;
+		margin: 0 0 0.55em;
 		color: var(--text-soft);
-		font-size: 0.92em;
-		line-height: 1.6;
+		font-size: 0.9em;
+		line-height: 1.7;
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
 	}
 	.tags {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.4em;
+		gap: 0.3em 0.9em;
 	}
 	.tags span {
-		padding: 0.05em 0.6em;
-		border: 1px solid var(--border);
-		border-radius: 999px;
 		font-size: 0.78em;
-		color: var(--text-soft);
+		color: var(--text-faint);
+	}
+	.arrow {
+		align-self: center;
+		color: var(--text-faint);
+		opacity: 0;
+		transform: translateX(-6px);
+		transition:
+			opacity 0.25s var(--ease),
+			transform 0.25s var(--ease);
+	}
+	.card:hover .arrow {
+		opacity: 1;
+		transform: none;
+		color: var(--accent);
+	}
+	@media (max-width: 600px) {
+		.card {
+			padding: 1.1em 1.1em;
+			gap: 0.8em;
+		}
+		.arrow {
+			display: none;
+		}
 	}
 </style>

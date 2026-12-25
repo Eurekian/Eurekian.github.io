@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 560" fill="none">
+	<defs>
+		<!-- 透明水彩渲染柔光 -->
+		<radialGradient id="wash-sage" cx="35%" cy="68%" r="52%">
+			<stop offset="0%" stop-color="#6b9183" stop-opacity="0.16" />
+			<stop offset="55%" stop-color="#88a89a" stop-opacity="0.07" />
+			<stop offset="100%" stop-color="#88a89a" stop-opacity="0" />
+		</radialGradient>
+		<radialGradient id="wash-blue" cx="48%" cy="40%" r="40%">
+			<stop offset="0%" stop-color="#7693b0" stop-opacity="0.18" />
+			<stop offset="60%" stop-color="#8d8ca8" stop-opacity="0.06" />
+			<stop offset="100%" stop-color="#8d8ca8" stop-opacity="0" />
+		</radialGradient>
+		<radialGradient id="wash-gold" cx="58%" cy="76%" r="36%">
+			<stop offset="0%" stop-color="#cbb785" stop-opacity="0.18" />
+			<stop offset="65%" stop-color="#d8ca9f" stop-opacity="0.05" />
+			<stop offset="100%" stop-color="#d8ca9f" stop-opacity="0" />
+		</radialGradient>
+		<linearGradient id="rose-outer" x1="0%" y1="0%" x2="100%" y2="100%">
+			<stop offset="0%" stop-color="#9db5c9" stop-opacity="0.72" />
+			<stop offset="55%" stop-color="#6f8da8" stop-opacity="0.58" />
+			<stop offset="100%" stop-color="#6a6e8f" stop-opacity="0.45" />
+		</linearGradient>
+		<linearGradient id="rose-inner" x1="20%" y1="0%" x2="80%" y2="100%">
+			<stop offset="0%" stop-color="#b9cde0" stop-opacity="0.82" />
+			<stop offset="100%" stop-color="#5d7896" stop-opacity="0.65" />
+		</linearGradient>
+		<linearGradient id="leaf-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+			<stop offset="0%" stop-color="#89ab9c" stop-opacity="0.55" />
+			<stop offset="100%" stop-color="#4e7165" stop-opacity="0.42" />
+		</linearGradient>
+		<linearGradient id="book-top" x1="0%" y1="0%" x2="100%" y2="100%">
+			<stop offset="0%" stop-color="#d9ceb4" stop-opacity="0.62" />
+			<stop offset="100%" stop-color="#b8aa8c" stop-opacity="0.45" />
+		</linearGradient>
+		<linearGradient id="book-bottom" x1="0%" y1="0%" x2="100%" y2="100%">
+			<stop offset="0%" stop-color="#7c968d" stop-opacity="0.5" />
+			<stop offset="100%" stop-color="#546f67" stop-opacity="0.38" />
+		</linearGradient>
+		<linearGradient id="fade-bottom" x1="0%" y1="0%" x2="0%" y2="100%">
+			<stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+			<stop offset="86%" stop-color="#ffffff" stop-opacity="1" />
+			<stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+		</linearGradient>
+		<filter id="soft-wash" x="-20%" y="-20%" width="140%" height="140%">
+			<feGaussianBlur stdDeviation="8" />
+		</filter>
+		<filter id="petal-blur" x="-15%" y="-15%" width="130%" height="130%">
+			<feGaussianBlur stdDeviation="0.6" />
+		</filter>
+	</defs>
+
+	<!-- 淡彩水晕底色（侘寂留白呼吸感） -->
+	<ellipse cx="105" cy="380" rx="115" ry="150" fill="url(#wash-sage)" filter="url(#soft-wash)" />
+	<ellipse cx="132" cy="230" rx="88" ry="96" fill="url(#wash-blue)" filter="url(#soft-wash)" />
+	<ellipse cx="145" cy="430" rx="90" ry="75" fill="url(#wash-gold)" filter="url(#soft-wash)" />
+
+	<!-- 极细弧线：无意识的细丝（呼应右侧古明地恋的淡紫细线） -->
+	<path
+		d="M 18 112 C 62 96, 128 134, 118 178 C 110 212, 64 212, 62 246 C 60 282, 134 294, 166 334 C 194 370, 174 410, 184 446"
+		stroke="#7b789b"
+		stroke-width="1.25"
+		stroke-linecap="round"
+		opacity="0.42"
+	/>
+	<!-- 细丝轻绕出的小小虚弧 -->
+	<path
+		d="M 118 178 C 138 158, 162 168, 152 186 C 143 200, 124 190, 118 178"
+		stroke="#7b789b"
+		stroke-width="1.05"
+		opacity="0.34"
+	/>
+
+	<!-- 蓝蔷薇细枝（由左下向右上轻扬） -->
+	<path
+		d="M 48 482 C 58 418, 76 356, 98 302 C 112 268, 122 244, 134 218"
+		stroke="#4d6d62"
+		stroke-width="1.8"
+		stroke-linecap="round"
+		opacity="0.65"
+	/>
+	<!-- 侧枝与细刺 -->
+	<path
+		d="M 86 336 C 62 322, 46 300, 42 276"
+		stroke="#4d6d62"
+		stroke-width="1.35"
+		stroke-linecap="round"
+		opacity="0.56"
+	/>
+	<path
+		d="M 103 292 C 132 284, 156 266, 174 248"
+		stroke="#4d6d62"
+		stroke-width="1.3"
+		stroke-linecap="round"
+		opacity="0.52"
+	/>
+	<path d="M 76 368 L 69 363 M 92 318 L 99 314 M 115 264 L 109 260" stroke="#4d6d62" stroke-width="1.15" stroke-linecap="round" opacity="0.52" />
+
+	<!-- 淡青磁水彩叶片 -->
+	<g filter="url(#petal-blur)">
+		<path d="M 82 332 C 56 334, 34 316, 26 296 C 48 294, 72 308, 82 332 Z" fill="url(#leaf-grad)" />
+		<path d="M 82 332 C 58 318, 42 308, 28 297" stroke="#48685d" stroke-width="0.85" opacity="0.5" />
+
+		<path d="M 106 291 C 132 296, 158 286, 174 268 C 152 262, 124 270, 106 291 Z" fill="url(#leaf-grad)" />
+		<path d="M 106 291 C 134 282, 154 276, 171 269" stroke="#48685d" stroke-width="0.85" opacity="0.48" />
+
+		<path d="M 65 398 C 40 392, 22 374, 18 354 C 38 356, 56 374, 65 398 Z" fill="url(#leaf-grad)" opacity="0.82" />
+		<path d="M 122 252 C 138 248, 154 236, 160 222 C 144 224, 128 234, 122 252 Z" fill="url(#leaf-grad)" opacity="0.78" />
+	</g>
+
+	<!-- 主花：水彩灰蓝蔷薇（淡彩重瓣） -->
+	<g transform="translate(136, 204) rotate(-14)" filter="url(#petal-blur)">
+		<!-- 外瓣 -->
+		<ellipse cx="-16" cy="4" rx="18" ry="13" transform="rotate(-24 -16 4)" fill="url(#rose-outer)" />
+		<ellipse cx="16" cy="3" rx="18" ry="13" transform="rotate(20 16 3)" fill="url(#rose-outer)" />
+		<ellipse cx="0" cy="-14" rx="16" ry="13" fill="url(#rose-outer)" />
+		<ellipse cx="0" cy="14" rx="17" ry="11" fill="url(#rose-outer)" opacity="0.85" />
+		<!-- 中瓣与花心水墨线 -->
+		<ellipse cx="-7" cy="-3" rx="12" ry="10" transform="rotate(-14 -7 -3)" fill="url(#rose-inner)" />
+		<ellipse cx="7" cy="-2" rx="12" ry="10" transform="rotate(16 7 -2)" fill="url(#rose-inner)" />
+		<ellipse cx="0" cy="4" rx="11" ry="8" fill="#5e7c9b" opacity="0.52" />
+		<path
+			d="M -18 2 C -12 -14, 12 -16, 18 0 M -12 8 C -4 16, 10 14, 14 4 M -7 -4 C -2 -10, 8 -8, 8 0 C 8 6, -4 7, -6 1 C -7 -2, 2 -4, 3 0"
+			stroke="#4c647d"
+			stroke-width="1.05"
+			stroke-linecap="round"
+			opacity="0.56"
+		/>
+		<!-- 花萼 -->
+		<path d="M -8 18 L 0 26 L 8 18" stroke="#4d6d62" stroke-width="1.2" stroke-linecap="round" opacity="0.62" />
+	</g>
+
+	<!-- 侧枝小花苞 -->
+	<g transform="translate(42, 268) rotate(-28)" filter="url(#petal-blur)">
+		<path d="M 0 12 C -8 4, -7 -10, 0 -14 C 7 -10, 8 4, 0 12 Z" fill="url(#rose-inner)" opacity="0.82" />
+		<path d="M -5 10 C -2 4, 2 4, 5 10" stroke="#4d6d62" stroke-width="1.2" opacity="0.6" />
+	</g>
+
+	<!-- 垂悬的旧黄铜钥匙（细丝末端，呼应右侧恋恋的蓝蔷薇与钥匙） -->
+	<g transform="translate(184, 446) rotate(12)" opacity="0.68">
+		<circle cx="0" cy="10" r="8.5" stroke="#a68f5d" stroke-width="1.7" fill="#d8c89c" fill-opacity="0.22" />
+		<circle cx="0" cy="10" r="3.2" stroke="#a68f5d" stroke-width="1.1" />
+		<path d="M 0 18.5 L 0 46 M 0 36 L 7 36 M 0 42 L 5.5 42" stroke="#a68f5d" stroke-width="1.7" stroke-linecap="round" />
+	</g>
+
+	<!-- 左下静置的线装和纸笔记（两册轻叠，淡彩意象） -->
+	<g transform="translate(14, 468)" opacity="0.88">
+		<!-- 下册青磁布面 -->
+		<path d="M 8 42 L 108 26 L 142 46 L 42 64 Z" fill="url(#book-bottom)" stroke="#4c6a61" stroke-width="1" stroke-opacity="0.45" />
+		<path d="M 8 42 L 8 54 L 42 76 L 42 64 Z" fill="#eae3d3" fill-opacity="0.72" stroke="#6f6a5e" stroke-width="0.9" stroke-opacity="0.4" />
+		<path d="M 42 64 L 142 46 L 142 58 L 42 76 Z" fill="#dfd6c2" fill-opacity="0.65" stroke="#6f6a5e" stroke-width="0.9" stroke-opacity="0.38" />
+		<!-- 上册枯黄线装本 -->
+		<path d="M 22 22 L 116 8 L 146 25 L 52 40 Z" fill="url(#book-top)" stroke="#8b7b5d" stroke-width="1" stroke-opacity="0.45" />
+		<path d="M 22 22 L 22 33 L 52 50 L 52 40 Z" fill="#f3eee2" fill-opacity="0.78" stroke="#7d7261" stroke-width="0.85" stroke-opacity="0.38" />
+		<path d="M 52 40 L 146 25 L 146 35 L 52 50 Z" fill="#e7decb" fill-opacity="0.7" stroke="#7d7261" stroke-width="0.85" stroke-opacity="0.35" />
+		<!-- 线装四目缀线 + 题签 -->
+		<path d="M 38 20 L 66 36" stroke="#8c7a5c" stroke-width="0.8" stroke-dasharray="3 4" opacity="0.55" />
+		<polygon points="88,16 106,13 114,18 96,21" fill="#f7f4ec" fill-opacity="0.72" stroke="#8b7b5d" stroke-width="0.75" stroke-opacity="0.5" />
+	</g>
+
+	<!-- 飘落的几片淡花瓣（物哀余韵） -->
+	<ellipse cx="192" cy="296" rx="5.5" ry="3" transform="rotate(28 192 296)" fill="#89a3bd" opacity="0.42" />
+	<ellipse cx="152" cy="366" rx="4.2" ry="2.2" transform="rotate(-18 152 366)" fill="#9692b3" opacity="0.36" />
+	<ellipse cx="212" cy="396" rx="3.5" ry="2" transform="rotate(42 212 396)" fill="#89ab9c" opacity="0.34" />
+</svg>

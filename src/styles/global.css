@@ -1,64 +1,111 @@
-/* 学术极简主题：浅色为主，深色跟随系统/手动切换（public/theme.js 控制 data-theme） */
+/* 和纸 · 墨韵 · 幻想乡书斋
+   昼：古明地恋 · 青磁和纸；夜：帕秋莉 · 玄墨藤紫
+   public/theme.js 控制 html[data-theme]；[data-deco] 控制侧边装饰开关 */
 
 :root {
-	--accent: #0f5db3;
-	--accent-weak: rgba(15, 93, 179, 10%);
-	--bg: #ffffff;
-	--bg-soft: #f6f7f9;
-	--text: #1c2733;
-	--text-soft: #5b6b7b;
-	--border: #e3e7ec;
+	--accent: #4a7065; /* 青磁 */
+	--accent-strong: #3a5a51;
+	--accent-weak: rgba(74, 112, 101, 9%);
+	--seal: #9e4239; /* 朱印 */
+	--seal-ink: #f6f3ec;
+	--gold: #a88a4f;
+	--bg: #f6f3ec; /* 生成色和纸 */
+	--bg-soft: #efeae0;
+	--surface: #fbf9f4;
+	--text: #262421; /* 松烟墨 */
+	--text-soft: #6b665d;
+	--text-faint: #9a948a;
+	--border: #e0d9cc;
+	--border-strong: #cfc6b7;
 	/* 兼容旧组件的 rgb() 三元组写法 */
-	--black: 28, 39, 51;
-	--gray: 91, 107, 123;
-	--gray-light: 227, 231, 236;
-	--gray-dark: 28, 39, 51;
-	--gray-gradient: rgba(var(--gray-light), 40%), #fff;
+	--black: 38, 36, 33;
+	--gray: 107, 102, 93;
+	--gray-light: 224, 217, 204;
+	--gray-dark: 38, 36, 33;
+	--gray-gradient: rgba(var(--gray-light), 40%), var(--bg);
 	--box-shadow:
-		0 1px 3px rgba(30, 41, 59, 8%),
-		0 8px 24px rgba(30, 41, 59, 8%);
-	--code-bg: #f2f4f7;
+		0 1px 2px rgba(60, 50, 35, 5%),
+		0 10px 28px -12px rgba(60, 50, 35, 14%);
+	--code-bg: #ece6da;
+	--font-serif: 'Songti SC', 'STSong', 'Noto Serif SC', 'Source Han Serif SC', 'Noto Serif CJK SC', serif;
+	--font-sans:
+		-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei',
+		'Segoe UI', sans-serif;
+	--font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+	--radius: 6px;
+	--ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+	color-scheme: light;
 }
 
 [data-theme='dark'] {
-	--accent: #6fb3ff;
-	--accent-weak: rgba(111, 179, 255, 14%);
-	--bg: #10161d;
-	--bg-soft: #171f28;
-	--text: #dbe4ee;
-	--text-soft: #93a3b5;
-	--border: #27313c;
-	--black: 219, 228, 238;
-	--gray: 147, 163, 181;
-	--gray-light: 39, 49, 60;
-	--gray-dark: 219, 228, 238;
-	--gray-gradient: rgba(var(--gray-light), 40%), #10161d;
-	--code-bg: #1a232d;
+	--accent: #b9a0d2; /* 藤紫 */
+	--accent-strong: #cdb8e2;
+	--accent-weak: rgba(185, 160, 210, 11%);
+	--seal: #b85c52;
+	--seal-ink: #17151b;
+	--gold: #d6be88; /* 月牙金 */
+	--bg: #141318; /* 玄墨 */
+	--bg-soft: #1b1921;
+	--surface: #18161d;
+	--text: #e6e0d6; /* 月白 */
+	--text-soft: #a39b90;
+	--text-faint: #6f685f;
+	--border: #2a2731;
+	--border-strong: #3a3643;
+	--black: 230, 224, 214;
+	--gray: 163, 155, 144;
+	--gray-light: 42, 39, 49;
+	--gray-dark: 230, 224, 214;
+	--box-shadow:
+		0 1px 2px rgba(0, 0, 0, 30%),
+		0 12px 30px -14px rgba(0, 0, 0, 60%);
+	--code-bg: #1f1c25;
+	color-scheme: dark;
 }
 
 html {
 	background: var(--bg);
+	scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+	*,
+	*::before,
+	*::after {
+		transition: none !important;
+		animation: none !important;
+	}
 }
 
 body {
-	font-family:
-		var(--font-atkinson),
-		-apple-system,
-		'PingFang SC',
-		'Hiragino Sans GB',
-		'Noto Sans SC',
-		'Microsoft YaHei',
-		sans-serif;
+	font-family: var(--font-sans);
 	margin: 0;
 	padding: 0;
 	text-align: left;
 	word-wrap: break-word;
 	overflow-wrap: break-word;
-	background: var(--bg);
+	background-color: var(--bg);
+	/* 极淡和纸纤维（SVG 噪点，CSP img-src 允许 data:） */
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.4 0 0 0 0 0.3 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 	color: var(--text);
-	font-size: 18px;
-	line-height: 1.8;
+	font-size: 17px;
+	line-height: 1.85;
+	letter-spacing: 0.01em;
 	-webkit-text-size-adjust: 100%;
+	-webkit-font-smoothing: antialiased;
+	transition:
+		background-color 0.4s var(--ease),
+		color 0.4s var(--ease);
+}
+[data-theme='dark'] body {
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.8 0 0 0 0 0.75 0 0 0 0 0.9 0 0 0 0.035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+::selection {
+	background: var(--accent-weak);
+	color: var(--text);
 }
 
 h1,
@@ -69,29 +116,36 @@ h5,
 h6 {
 	margin: 0 0 0.5rem 0;
 	color: var(--text);
-	line-height: 1.3;
+	font-family: var(--font-serif);
+	font-weight: 600;
+	line-height: 1.35;
+	letter-spacing: 0.03em;
 }
 h1 {
-	font-size: 2.2em;
+	font-size: 2.1em;
 }
 h2 {
-	font-size: 1.6em;
+	font-size: 1.5em;
 }
 h3 {
-	font-size: 1.3em;
+	font-size: 1.22em;
 }
 h4 {
-	font-size: 1.1em;
+	font-size: 1.06em;
 }
 strong,
 b {
-	font-weight: 700;
+	font-weight: 650;
 }
 a {
 	color: var(--accent);
+	text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+	text-underline-offset: 0.22em;
+	transition: color 0.2s var(--ease);
 }
 a:hover {
-	color: var(--accent);
+	color: var(--accent-strong);
+	text-decoration-color: currentColor;
 }
 p {
 	margin-bottom: 1em;
@@ -102,21 +156,155 @@ input {
 	font-family: inherit;
 }
 
+/* 通用小部件：朱印徽记 */
+.seal {
+	display: inline-grid;
+	place-items: center;
+	flex: none;
+	width: 1.7em;
+	height: 1.7em;
+	border-radius: 4px;
+	background: var(--seal);
+	color: var(--seal-ink);
+	font-family: var(--font-serif);
+	font-weight: 700;
+	font-size: 0.82em;
+	line-height: 1;
+	letter-spacing: 0;
+	box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--seal-ink) 75%, transparent);
+	outline: 1px solid var(--seal);
+}
+
+/* 通用按钮 */
+.btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45em;
+	padding: 0.42em 1.1em;
+	border: 1px solid var(--border-strong);
+	border-radius: var(--radius);
+	background: var(--surface);
+	color: var(--text);
+	font-size: 0.9em;
+	line-height: 1.5;
+	text-decoration: none;
+	transition:
+		border-color 0.2s var(--ease),
+		background 0.2s var(--ease),
+		color 0.2s var(--ease);
+}
+.btn:hover {
+	border-color: var(--accent);
+	color: var(--accent-strong);
+	background: var(--accent-weak);
+}
+.btn.primary {
+	background: var(--accent);
+	border-color: var(--accent);
+	color: var(--bg);
+}
+.btn.primary:hover {
+	background: var(--accent-strong);
+	border-color: var(--accent-strong);
+	color: var(--bg);
+}
+.btn svg {
+	width: 1.05em;
+	height: 1.05em;
+	flex: none;
+}
+
+/* 列表页（全部作品 / 分类页）共用 */
+.list-head {
+	display: flex;
+	align-items: center;
+	gap: 1em;
+	margin-bottom: 1.6em;
+}
+.list-head .seal {
+	width: 2.3em;
+	height: 2.3em;
+	font-size: 1.1em;
+}
+.list-head h1 {
+	margin: 0;
+	font-size: 1.8em;
+	letter-spacing: 0.15em;
+}
+.list-head .desc {
+	margin: 0;
+	color: var(--text-faint);
+	font-size: 0.86em;
+	letter-spacing: 0.04em;
+}
+.tag-filter {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.45em;
+	margin-bottom: 1.5em;
+}
+.tag-chip {
+	padding: 0.2em 0.95em;
+	border: 1px solid var(--border);
+	border-radius: 3px;
+	background: transparent;
+	color: var(--text-soft);
+	font-size: 0.84em;
+	letter-spacing: 0.04em;
+	transition:
+		border-color 0.2s var(--ease),
+		color 0.2s var(--ease),
+		background 0.2s var(--ease);
+}
+.tag-chip:hover {
+	border-color: var(--accent);
+	color: var(--accent);
+}
+.tag-chip.active {
+	background: var(--accent);
+	border-color: var(--accent);
+	color: var(--bg);
+}
+.work-list {
+	display: grid;
+	gap: 0.9em;
+}
+.list-empty {
+	padding: 3em 1em;
+	text-align: center;
+	color: var(--text-soft);
+	border: 1px dashed var(--border-strong);
+	border-radius: var(--radius);
+}
+.poem {
+	font-family: var(--font-serif);
+	font-size: 1.1em;
+	letter-spacing: 0.2em;
+	color: var(--text);
+}
+
 /* 正文排版（作品详情/关于页 .prose 内的 Markdown 内容） */
-/* 阅读宽度：段落/列表限宽护眼；表格/代码块/行间公式不限宽，
-   在加宽的文章版面（60em）里用满可用宽度，减少横向滚动 */
 .prose > p,
 .prose > ul,
 .prose > ol,
 .prose > blockquote {
-	max-width: 44em;
+	max-width: 42em;
 }
 .prose p {
-	margin-bottom: 1.25em;
+	margin-bottom: 1.3em;
 }
-.prose h2,
+.prose h2 {
+	margin-top: 2.2em;
+	padding-bottom: 0.3em;
+	border-bottom: 1px solid var(--border);
+}
 .prose h3 {
 	margin-top: 1.8em;
+}
+.prose h2,
+.prose h3,
+.prose h4 {
+	scroll-margin-top: 5.2rem;
 }
 .prose ul,
 .prose ol {
@@ -125,64 +313,74 @@ input {
 .prose li {
 	margin-bottom: 0.4em;
 }
-/* 宽表格（六列符号表等）在原地横向滚动，不撑破版面；
-   窄表格按内容自然宽度收缩 */
+.prose li::marker {
+	color: var(--text-faint);
+}
 .prose table {
 	display: block;
 	overflow-x: auto;
 	width: fit-content;
 	max-width: 100%;
 	border-collapse: collapse;
-	margin: 1.5em 0;
+	margin: 1.6em 0;
 	font-size: 0.92em;
+	border-top: 1.5px solid var(--text-soft);
+	border-bottom: 1.5px solid var(--text-soft);
 }
 .prose th,
 .prose td {
-	border: 1px solid var(--border);
-	padding: 0.4em 0.8em;
+	padding: 0.45em 0.9em;
 	text-align: left;
+	border-bottom: 1px solid var(--border);
 }
 .prose thead th {
-	background: var(--bg-soft);
+	border-bottom: 1px solid var(--text-soft);
+	font-weight: 650;
+}
+.prose tbody tr:last-child td {
+	border-bottom: none;
 }
 .prose img {
 	max-width: 100%;
 	height: auto;
-	border-radius: 8px;
+	border-radius: var(--radius);
 }
 
 img {
 	max-width: 100%;
 	height: auto;
-	border-radius: 8px;
+	border-radius: var(--radius);
 }
 code {
-	padding: 2px 6px;
+	padding: 0.12em 0.42em;
 	background-color: var(--code-bg);
 	border-radius: 4px;
-	font-size: 0.88em;
-	font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+	font-size: 0.86em;
+	font-family: var(--font-mono);
 }
 pre {
-	padding: 1.2em;
-	border-radius: 8px;
+	position: relative;
+	padding: 1.2em 1.3em;
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
 	overflow-x: auto;
+	font-size: 0.92em;
+	line-height: 1.65;
 }
 pre > code {
 	all: unset;
 }
 blockquote {
-	border-left: 4px solid var(--accent);
-	padding: 0 0 0 20px;
-	margin: 1.5em 0;
+	border-left: 2px solid var(--accent);
+	padding: 0.2em 0 0.2em 1.2em;
+	margin: 1.6em 0;
 	color: var(--text-soft);
-	background: var(--accent-weak);
-	border-radius: 0 8px 8px 0;
 }
 hr {
 	border: none;
-	border-top: 1px solid var(--border);
-	margin: 2em 0;
+	height: 1px;
+	background: linear-gradient(90deg, transparent, var(--border-strong), transparent);
+	margin: 2.5em 0;
 }
 
 /* 代码块双主题（Shiki 输出 CSS 变量，随站点深浅色切换） */
@@ -196,58 +394,98 @@ hr {
 	color: var(--shiki-light, inherit);
 	background-color: var(--shiki-light-bg, transparent);
 }
+/* 和纸底色下让代码块融入页面 */
+:root:not([data-theme='dark']) .astro-code {
+	background-color: var(--surface) !important;
+}
+[data-theme='dark'] .astro-code {
+	background-color: var(--surface) !important;
+}
 
-/* KaTeX：长公式允许横向滚动，不撑破布局。
-   一旦横向可滚动，元素就成为裁剪盒，积分号等大算符的字形墨迹
-   高于内容盒的部分会被切掉——纵向内边距必须完全覆盖墨迹余量。 */
+/* 代码复制按钮（/enhance.js 注入） */
+.copy-btn {
+	position: absolute;
+	top: 0.5em;
+	right: 0.5em;
+	padding: 0.15em 0.65em;
+	border: 1px solid var(--border);
+	border-radius: 4px;
+	background: var(--bg);
+	color: var(--text-soft);
+	font-size: 0.75em;
+	font-family: var(--font-sans);
+	opacity: 0;
+	transition: opacity 0.2s var(--ease);
+}
+pre:hover .copy-btn,
+.copy-btn:focus-visible,
+.copy-btn.done {
+	opacity: 1;
+}
+.copy-btn.done {
+	color: var(--accent);
+	border-color: var(--accent);
+}
+@media (hover: none) {
+	.copy-btn {
+		opacity: 0.85;
+	}
+}
+
+/* KaTeX：长公式允许横向滚动，不撑破布局。纵向内边距覆盖大算符墨迹余量。 */
 .prose .katex-display {
 	overflow-x: auto;
 	padding: 0.8em 0.1em;
 	margin: 0.3em 0;
 }
 
-/* 定理/定义/提示框（:::theorem title="..." 等容器） */
+/* 定理/定义/提示框（:::theorem title="..." 等容器）——和纸便笺 */
 .thm {
 	position: relative;
-	margin: 1.5em 0;
-	padding: 0.9em 1.2em 0.7em;
-	border-left: 3px solid var(--accent);
-	border-radius: 0 8px 8px 0;
-	background: var(--accent-weak);
+	margin: 1.6em 0;
+	padding: 0.9em 1.2em 0.6em;
+	border: 1px solid var(--border);
+	border-left: 2px solid var(--accent);
+	border-radius: 0 var(--radius) var(--radius) 0;
+	background: var(--surface);
 }
 .thm::before {
 	content: attr(data-label);
 	display: block;
-	margin-bottom: 0.4em;
+	margin-bottom: 0.35em;
+	font-family: var(--font-serif);
 	font-weight: 700;
-	font-size: 0.88em;
+	font-size: 0.9em;
+	letter-spacing: 0.05em;
 	color: var(--accent);
 }
 .thm-definition {
-	border-left-color: #2e8b57;
+	border-left-color: #5b8a6e;
 }
 .thm-definition::before {
-	color: #2e8b57;
+	color: #5b8a6e;
 }
-.thm-example {
-	border-left-color: #8a6d3b;
+.thm-example,
+.thm-problem {
+	border-left-color: var(--gold);
 }
-.thm-example::before {
-	color: #8a6d3b;
+.thm-example::before,
+.thm-problem::before {
+	color: var(--gold);
 }
 .thm-note,
 .thm-remark {
-	border-left-color: #708090;
+	border-left-color: var(--text-faint);
 }
 .thm-note::before,
 .thm-remark::before {
-	color: #708090;
+	color: var(--text-soft);
 }
 .thm-warning {
-	border-left-color: #b35900;
+	border-left-color: var(--seal);
 }
 .thm-warning::before {
-	color: #b35900;
+	color: var(--seal);
 }
 
 button {
@@ -258,17 +496,30 @@ button {
 :focus-visible {
 	outline: 2px solid var(--accent);
 	outline-offset: 2px;
+	border-radius: 2px;
+}
+
+/* 页面载入淡入（物哀的轻缓呼吸） */
+@keyframes fade-up {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+main {
+	animation: fade-up 0.55s var(--ease);
 }
 
 @media (max-width: 720px) {
 	body {
-		font-size: 16.5px;
-	}
-	main {
-		padding: 1.2em 0.8em;
+		font-size: 16px;
 	}
 	h1 {
-		font-size: 1.8em;
+		font-size: 1.7em;
 	}
 }
 

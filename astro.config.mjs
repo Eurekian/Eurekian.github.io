@@ -2,12 +2,13 @@
 
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
-import { defineConfig, fontProviders } from 'astro/config';
+import { defineConfig } from 'astro/config';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import remarkDirective from 'remark-directive';
 import { katexMacros } from './src/lib/katex-macros.mjs';
 import { remarkContainers } from './src/lib/remark-containers.mjs';
+import { remarkSiunitx } from './src/lib/remark-siunitx.mjs';
 
 // https://astro.build/config
 export default defineConfig({
@@ -19,7 +20,7 @@ export default defineConfig({
 	},
 	integrations: [mdx(), sitemap()],
 	markdown: {
-		remarkPlugins: [remarkMath, remarkDirective, remarkContainers],
+		remarkPlugins: [remarkMath, remarkSiunitx, remarkDirective, remarkContainers],
 		rehypePlugins: [
 			[
 				rehypeKatex,
@@ -41,28 +42,6 @@ export default defineConfig({
 			defaultColor: false,
 		},
 	},
-	fonts: [
-		{
-			provider: fontProviders.local(),
-			name: 'Atkinson',
-			cssVariable: '--font-atkinson',
-			fallbacks: ['sans-serif'],
-			options: {
-				variants: [
-					{
-						src: ['./src/assets/fonts/atkinson-regular.woff'],
-						weight: 400,
-						style: 'normal',
-						display: 'swap',
-					},
-					{
-						src: ['./src/assets/fonts/atkinson-bold.woff'],
-						weight: 700,
-						style: 'normal',
-						display: 'swap',
-					},
-				],
-			},
-		},
-	],
+	// 字体：改用系统中文字体栈（宋体标题 + 苹方/思源黑体正文），见 src/styles/global.css；
+	// 原 Atkinson 英文字体的斜杠 0 与中文日期混排不协调，已移除。
 });

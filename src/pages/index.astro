@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import WorkCard from '../components/WorkCard.astro';
-import { COLLECTIONS, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { COLLECTIONS, SERIES, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import { getCollection, getEntry } from 'astro:content';
 
 const profile = (await getEntry('settings', 'profile')).data;
@@ -16,6 +16,16 @@ const groups = await Promise.all(
 );
 
 const total = groups.reduce((n, g) => n + g.entries.length, 0);
+const seriesCards = SERIES.map((s) => {
+	const group = groups.find((g) => g.name === s.collection);
+	const count = group ? group.entries.filter((e) => e.data.series === s.id).length : 0;
+	return {
+		...s,
+		collectionLabel: group?.label ?? '',
+		publishedCount: count,
+		totalCount: s.syllabus.length,
+	};
+});
 const recent = groups
 	.flatMap((g) => g.entries.map((entry) => ({ entry, group: g })))
 	.sort((a, b) => b.entry.data.pubDate.valueOf() - a.entry.data.pubDate.valueOf())
@@ -69,6 +79,37 @@ const github = profile.socials.find((s) => /github/i.test(s.label) || /github\.c
 			}
 		</div>
 	</section>
+
+	{
+		seriesCards.length > 0 && (
+			<section class="series-sec" aria-label="专题系列">
+				<div class="sec-head">
+					<h2>专题</h2>
+					<span class="sec-note">按讲次系统整理</span>
+				</div>
+				<div class="series-list">
+					{seriesCards.map((s) => (
+						<a class="series-card" href={`/series/${s.id}/`}>
+							<span class="seal" aria-hidden="true">{s.seal}</span>
+							<div class="series-main">
+								<div class="series-top">
+									<span class="series-title">{s.title}</span>
+									<span class="series-tag">{s.collectionLabel}专题</span>
+								</div>
+								<div class="series-desc">{s.description}</div>
+							</div>
+							<div class="series-right">
+								<span class="series-count">
+									{s.publishedCount} / {s.totalCount} 讲
+								</span>
+								<span class="series-arrow" aria-hidden="true">→</span>
+							</div>
+						</a>
+					))}
+				</div>
+			</section>
+		)
+	}
 
 	{
 		recent.length > 0 && (
@@ -225,6 +266,98 @@ const github = profile.socials.find((s) => /github/i.test(s.label) || /github\.c
 		display: grid;
 		gap: 0.9em;
 		margin-bottom: 1.5em;
+	}
+
+	.series-list {
+		display: grid;
+		gap: 0.8em;
+	}
+	.series-card {
+		display: flex;
+		align-items: center;
+		gap: 1.1em;
+		padding: 1.15em 1.35em;
+		border: 1px solid var(--border);
+		border-left: 2.5px solid var(--accent);
+		border-radius: 0 var(--radius) var(--radius) 0;
+		background: var(--surface);
+		text-decoration: none;
+		color: var(--text);
+		transition:
+			border-color 0.25s var(--ease),
+			box-shadow 0.25s var(--ease),
+			transform 0.25s var(--ease);
+	}
+	.series-card:hover {
+		border-color: var(--border-strong);
+		border-left-color: var(--accent-strong);
+		box-shadow: var(--box-shadow);
+		transform: translateY(-2px);
+		color: var(--text);
+	}
+	.series-card .seal {
+		font-size: 1em;
+	}
+	.series-main {
+		flex: 1;
+		min-width: 0;
+	}
+	.series-top {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 0.55em;
+		margin-bottom: 0.2em;
+	}
+	.series-title {
+		font-family: var(--font-serif);
+		font-size: 1.12em;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+	}
+	.series-tag {
+		padding: 0 0.5em;
+		border-radius: 3px;
+		background: var(--accent-weak);
+		color: var(--accent-strong);
+		font-size: 0.76em;
+		line-height: 1.7;
+	}
+	.series-desc {
+		color: var(--text-soft);
+		font-size: 0.84em;
+		line-height: 1.65;
+	}
+	.series-right {
+		display: flex;
+		align-items: center;
+		gap: 0.6em;
+		white-space: nowrap;
+	}
+	.series-count {
+		font-size: 0.82em;
+		color: var(--accent);
+		font-variant-numeric: tabular-nums;
+	}
+	.series-arrow {
+		color: var(--text-faint);
+		transition:
+			transform 0.25s var(--ease),
+			color 0.25s var(--ease);
+	}
+	.series-card:hover .series-arrow {
+		color: var(--accent);
+		transform: translateX(3px);
+	}
+
+	@media (max-width: 640px) {
+		.series-card {
+			flex-wrap: wrap;
+		}
+		.series-right {
+			width: 100%;
+			justify-content: flex-end;
+		}
 	}
 
 	@media (max-width: 640px) {

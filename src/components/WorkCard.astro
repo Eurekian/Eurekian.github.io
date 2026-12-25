@@ -1,7 +1,7 @@
 ---
 import FormattedDate from './FormattedDate.astro';
 import type { CollectionEntry } from 'astro:content';
-import { SEAL_BY_LABEL } from '../consts';
+import { formatLectureNo, SEAL_BY_LABEL, SERIES_BY_ID } from '../consts';
 
 interface Props {
 	href: string;
@@ -10,8 +10,9 @@ interface Props {
 }
 
 const { href, entry, collectionLabel } = Astro.props;
-const { title, description, pubDate, tags, pdfUrl, githubUrl } = entry.data;
+const { title, description, pubDate, tags, pdfUrl, githubUrl, series, seriesOrder } = entry.data;
 const seal = SEAL_BY_LABEL[collectionLabel] ?? '文';
+const seriesMeta = series ? SERIES_BY_ID[series] : undefined;
 ---
 
 <a class="card" href={href} data-tags={tags.join(' ')}>
@@ -19,6 +20,14 @@ const seal = SEAL_BY_LABEL[collectionLabel] ?? '文';
 	<div class="body">
 		<div class="meta">
 			<span class="label">{collectionLabel}</span>
+			{
+				seriesMeta && (
+					<span class="series-pill">
+						{seriesMeta.title}
+						{seriesOrder ? ` · ${formatLectureNo(seriesOrder)}` : ''}
+					</span>
+				)
+			}
 			<span class="dot" aria-hidden="true">·</span>
 			<FormattedDate date={pubDate} />
 			{pdfUrl && <span class="flag" title="提供 PDF 下载">PDF</span>}
@@ -74,6 +83,14 @@ const seal = SEAL_BY_LABEL[collectionLabel] ?? '文';
 	.label {
 		color: var(--accent);
 		font-weight: 600;
+	}
+	.series-pill {
+		padding: 0 0.55em;
+		border-radius: 3px;
+		background: var(--accent-weak);
+		color: var(--accent-strong);
+		font-size: 0.9em;
+		line-height: 1.65;
 	}
 	.flag {
 		padding: 0 0.5em;

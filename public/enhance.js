@@ -3,6 +3,8 @@
 //   2. 文章页顶部阅读进度线
 //   3. 代码块一键复制
 //   4. 「复制引用信息」按钮（data-copy-text）
+//   5. 双击 KaTeX 公式复制 LaTeX 源码
+//   6. 长文返回顶部按钮
 (function () {
 	'use strict';
 
@@ -132,5 +134,78 @@
 				);
 			});
 		});
+
+		/* ---------- 5. 双击公式复制 LaTeX 源码 ---------- */
+		var toastEl = null;
+		var toastTimer = null;
+		function showToast(message) {
+			if (!toastEl) {
+				toastEl = document.createElement('div');
+				toastEl.className = 'copy-toast';
+				toastEl.setAttribute('role', 'status');
+				toastEl.setAttribute('aria-live', 'polite');
+				document.body.appendChild(toastEl);
+			}
+			toastEl.textContent = message;
+			toastEl.classList.add('visible');
+			clearTimeout(toastTimer);
+			toastTimer = setTimeout(function () {
+				if (toastEl) toastEl.classList.remove('visible');
+			}, 1700);
+		}
+
+		document.querySelectorAll('.prose .katex-display, .prose .katex').forEach(function (el) {
+			if (el.classList.contains('katex') && el.closest('.katex-display')) return;
+			var annotation = el.querySelector('annotation[encoding="application/x-tex"]');
+			if (!annotation) return;
+			var tex = (annotation.textContent || '').trim();
+			if (!tex) return;
+			el.classList.add('katex-copyable');
+			el.setAttribute('title', '双击复制 LaTeX 源码');
+			el.addEventListener('dblclick', function (e) {
+				e.stopPropagation();
+				var sel = window.getSelection ? window.getSelection() : null;
+				if (sel && sel.removeAllRanges) sel.removeAllRanges();
+				copyText(tex).then(
+					function () {
+						el.classList.add('copied');
+						setTimeout(function () {
+							el.classList.remove('copied');
+						}, 900);
+						showToast('已复制 LaTeX 源码');
+					},
+					function () {
+						showToast('复制失败，请手动选中复制');
+					}
+				);
+			});
+		});
+
+		/* ---------- 6. 长文返回顶部按钮 ---------- */
+		var topBtn = document.getElementById('back-to-top');
+		if (topBtn) {
+			var topTicking = false;
+			var updateTopBtn = function () {
+				var show = window.scrollY > 420;
+				topBtn.classList.toggle('visible', show);
+				topBtn.setAttribute('tabindex', show ? '0' : '-1');
+				topBtn.setAttribute('aria-hidden', show ? 'false' : 'true');
+				topTicking = false;
+			};
+			var scheduleTop = function () {
+				if (!topTicking) {
+					topTicking = true;
+					requestAnimationFrame(updateTopBtn);
+				}
+			};
+			window.addEventListener('scroll', scheduleTop, { passive: true });
+			window.addEventListener('resize', scheduleTop, { passive: true });
+			topBtn.addEventListener('click', function () {
+				var reduced =
+					window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+				window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+			});
+			updateTopBtn();
+		}
 	});
 })();

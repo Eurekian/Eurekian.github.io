@@ -21,13 +21,15 @@ collections:
     folder: src/content/math
     create: true
     slug: '{{year}}-{{month}}-{{day}}-{{slug}}'
-    sortable_fields: [pubDate, title]
+    sortable_fields: [pubDate, title, seriesOrder]
     fields: &work_fields
       - { label: 标题, name: title, widget: string }
       - { label: 简介, name: description, widget: text, hint: 列表页与搜索摘要使用的一段话 }
       - { label: 发布日期, name: pubDate, widget: datetime, format: 'YYYY-MM-DD', date_format: 'YYYY-MM-DD', time_format: false }
       - { label: 更新日期, name: updatedDate, widget: datetime, required: false, format: 'YYYY-MM-DD', date_format: 'YYYY-MM-DD', time_format: false }
       - { label: 标签, name: tags, widget: list, required: false, hint: 每行一个，如「计算物理」「LaTeX」 }
+      - { label: 所属专题, name: series, widget: string, required: false, hint: '专题标识（如 quantum-computational-physics），留空表示不属于专题' }
+      - { label: 专题序号, name: seriesOrder, widget: number, value_type: int, min: 1, required: false, hint: '专题内排序编号（如 1–13），仅填所属专题时使用' }
       - { label: 含数学公式, name: math, widget: boolean, default: true, required: false, hint: 勾选后页面才加载公式样式；纯文字作品请取消勾选 }
       - { label: 源码仓库链接, name: githubUrl, widget: string, required: false, hint: 'https:// 开头的完整 URL，留空则不显示「查看源码」按钮' }
       - { label: PDF 附件路径, name: pdfUrl, widget: string, required: false, hint: '如 /files/xxx.pdf（PDF 需经 git 放入 public/files/）' }
@@ -39,7 +41,7 @@ collections:
     folder: src/content/physics
     create: true
     slug: '{{year}}-{{month}}-{{day}}-{{slug}}'
-    sortable_fields: [pubDate, title]
+    sortable_fields: [seriesOrder, pubDate, title]
     fields: *work_fields
 
   - name: code

@@ -21,10 +21,20 @@
 			return;
 		}
 
+		// 提取标题纯文本：剔除 KaTeX 隐藏的 .katex-mathml（含 MathML 与原始 TeX annotation），
+		// 避免目录中出现同一公式重复三次的乱象。
+		function cleanHeadingText(el) {
+			var clone = el.cloneNode(true);
+			clone.querySelectorAll('.katex-mathml').forEach(function (node) {
+				node.remove();
+			});
+			return (clone.textContent || '').replace(/\s+/g, ' ').trim();
+		}
+
 		var usedIds = {};
 		headings.forEach(function (h) {
 			if (!h.id) {
-				var base = (h.textContent || '').trim().replace(/\s+/g, '-').slice(0, 40) || 'section';
+				var base = cleanHeadingText(h).replace(/\s+/g, '-').slice(0, 40) || 'section';
 				var id = base;
 				var n = 1;
 				while (usedIds[id]) id = base + '-' + n++;
@@ -40,7 +50,7 @@
 		headings.forEach(function (h) {
 			var a = document.createElement('a');
 			a.href = '#' + h.id;
-			a.textContent = h.textContent || '';
+			a.textContent = cleanHeadingText(h);
 			if (h.tagName === 'H3') a.className = 'sub';
 			toc.appendChild(a);
 			linkById[h.id] = a;

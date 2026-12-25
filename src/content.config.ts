@@ -15,6 +15,9 @@ const workSchema = z.object({
 	pubDate: z.coerce.date(),
 	updatedDate: emptyToUndef(z.coerce.date().optional()),
 	tags: z.array(z.string()).default([]),
+	// 可选专题归属（对应 src/consts.ts 的 SERIES[i].id）与专题内讲次序号
+	series: emptyToUndef(z.string().optional()),
+	seriesOrder: emptyToUndef(z.coerce.number().int().positive().optional()),
 	// 为 true 时详情页才加载 KaTeX 样式，纯文字页不背负公式 CSS
 	math: z.boolean().default(false),
 	// 完整源码仓库链接（代码类作品常用）

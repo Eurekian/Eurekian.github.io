@@ -1,0 +1,405 @@
+---
+import Base from '../../layouts/Base.astro';
+import FormattedDate from '../../components/FormattedDate.astro';
+import { COLLECTIONS, formatLectureNo, LICENSE, SERIES, SITE_TITLE } from '../../consts';
+import { getCollection } from 'astro:content';
+
+export function getStaticPaths() {
+	return SERIES.map((s) => ({
+		params: { series: s.id },
+		props: { seriesMeta: s },
+	}));
+}
+
+const { seriesMeta } = Astro.props;
+const parentMeta = COLLECTIONS.find((c) => c.name === seriesMeta.collection)!;
+
+const published = (
+	await getCollection(seriesMeta.collection, ({ data }) => !data.draft && data.series === seriesMeta.id)
+).sort((a, b) => {
+	const oa = a.data.seriesOrder ?? Number.MAX_SAFE_INTEGER;
+	const ob = b.data.seriesOrder ?? Number.MAX_SAFE_INTEGER;
+	return oa !== ob ? oa - ob : a.data.pubDate.valueOf() - b.data.pubDate.valueOf();
+});
+
+const byOrder = new Map(
+	published
+		.filter((e) => e.data.seriesOrder != null)
+		.map((e) => [e.data.seriesOrder as number, e])
+);
+
+const syllabusOrders = new Set(seriesMeta.syllabus.map((item) => item.order));
+const extraPublished = published.filter(
+	(e) => e.data.seriesOrder == null || !syllabusOrders.has(e.data.seriesOrder)
+);
+
+const totalCount = seriesMeta.syllabus.length + extraPublished.length;
+const publishedCount = published.length;
+const progressPct = totalCount > 0 ? Math.round((publishedCount / totalCount) * 100) : 0;
+---
+
+<Base wide title={`${seriesMeta.title} · ${SITE_TITLE}`} description={seriesMeta.description}>
+	<nav class="crumb" aria-label="面包屑导航">
+		<a href={`/${parentMeta.name}`}>{parentMeta.label}</a>
+		<span aria-hidden="true">/</span>
+		<span>专题</span>
+	</nav>
+
+	<header class="series-head">
+		<div class="head-top">
+			<span class="seal big" aria-hidden="true">{seriesMeta.seal}</span>
+			<div class="head-text">
+				<p class="eyebrow">{parentMeta.label}专题 · 共 {totalCount} 讲</p>
+				<h1>{seriesMeta.title}</h1>
+			</div>
+		</div>
+		<p class="intro">{seriesMeta.longDescription}</p>
+		<div class="progress-row" aria-label={`已上架 ${publishedCount} 讲，共 ${totalCount} 讲`}>
+			<div class="progress-bar" aria-hidden="true">
+				<span style={`width: ${progressPct}%`}></span>
+			</div>
+			<span class="progress-label">已上架 {publishedCount} / {totalCount} 讲</span>
+		</div>
+		<div class="actions">
+			<a class="btn primary" href={seriesMeta.githubRepo} target="_blank" rel="noopener noreferrer">
+				<svg
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="1.6"
+					stroke-linejoin="round"
+					aria-hidden="true"
+				>
+					<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9Z"></path>
+				</svg>
+				配套源码仓库 · Star
+			</a>
+			<a class="btn" href={`/${parentMeta.name}`}>返回{parentMeta.label}分类</a>
+			<span class="license-note">网页笔记与源码均采用 {LICENSE.name} · 仅限学习交流，严禁商用</span>
+		</div>
+	</header>
+
+	<section class="syllabus" aria-label="专题讲次目录">
+		<div class="sec-head">
+			<h2>讲次总览</h2>
+			<span class="sec-note">按第 1–{totalCount} 讲顺序排列</span>
+		</div>
+		<ol class="lec-list">
+			{
+				seriesMeta.syllabus.map((item) => {
+					const entry = byOrder.get(item.order);
+					if (entry) {
+						return (
+							<li>
+								<a class="lec-card" href={`/${seriesMeta.collection}/${entry.id}/`}>
+									<span class="lec-no">{formatLectureNo(item.order)}</span>
+									<div class="lec-body">
+										<div class="lec-meta">
+											<FormattedDate date={entry.data.pubDate} />
+											{entry.data.githubUrl && <span class="flag">源码</span>}
+											{entry.data.pdfUrl && <span class="flag">PDF</span>}
+										</div>
+										<h3>{entry.data.title}</h3>
+										<p>{entry.data.description}</p>
+										{entry.data.tags.length > 0 && (
+											<div class="tags">{entry.data.tags.map((t) => <span>#{t}</span>)}</div>
+										)}
+									</div>
+									<span class="arrow" aria-hidden="true">→</span>
+								</a>
+							</li>
+						);
+					}
+					return (
+						<li>
+							<div class="lec-card is-pending" aria-disabled="true">
+								<span class="lec-no">{formatLectureNo(item.order)}</span>
+								<div class="lec-body">
+									<div class="lec-meta">
+										<span class="pending-badge">整理中</span>
+									</div>
+									<h3>{item.title}</h3>
+									<p>{item.subtitle}</p>
+								</div>
+							</div>
+						</li>
+					);
+				})
+			}
+			{
+				extraPublished.map((entry) => (
+					<li>
+						<a class="lec-card" href={`/${seriesMeta.collection}/${entry.id}/`}>
+							<span class="lec-no">
+								{entry.data.seriesOrder ? formatLectureNo(entry.data.seriesOrder) : '补充'}
+							</span>
+							<div class="lec-body">
+								<div class="lec-meta">
+									<FormattedDate date={entry.data.pubDate} />
+									{entry.data.githubUrl && <span class="flag">源码</span>}
+								</div>
+								<h3>{entry.data.title}</h3>
+								<p>{entry.data.description}</p>
+							</div>
+							<span class="arrow" aria-hidden="true">→</span>
+						</a>
+					</li>
+				))
+			}
+		</ol>
+	</section>
+</Base>
+
+<style>
+	.crumb {
+		display: flex;
+		align-items: center;
+		gap: 0.5em;
+		margin-bottom: 1.2em;
+		font-size: 0.85em;
+		color: var(--text-faint);
+	}
+	.crumb a {
+		color: var(--text-soft);
+		text-decoration: none;
+	}
+	.crumb a:hover {
+		color: var(--accent);
+	}
+
+	.series-head {
+		padding: 1.6em 1.8em;
+		margin-bottom: 2.2em;
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		background: var(--surface);
+	}
+	.head-top {
+		display: flex;
+		align-items: center;
+		gap: 1em;
+		margin-bottom: 0.9em;
+	}
+	.seal.big {
+		width: 2.4em;
+		height: 2.4em;
+		font-size: 1.15em;
+	}
+	.eyebrow {
+		margin: 0 0 0.2em;
+		color: var(--accent);
+		font-size: 0.82em;
+		letter-spacing: 0.16em;
+	}
+	.series-head h1 {
+		margin: 0;
+		font-size: 1.85em;
+		letter-spacing: 0.08em;
+	}
+	.intro {
+		margin: 0 0 1.2em;
+		color: var(--text-soft);
+		font-size: 0.94em;
+		line-height: 1.9;
+	}
+
+	.progress-row {
+		display: flex;
+		align-items: center;
+		gap: 0.9em;
+		margin-bottom: 1.2em;
+	}
+	.progress-bar {
+		flex: 1;
+		max-width: 18em;
+		height: 4px;
+		border-radius: 999px;
+		background: var(--border);
+		overflow: hidden;
+	}
+	.progress-bar span {
+		display: block;
+		height: 100%;
+		background: var(--accent);
+		border-radius: 999px;
+	}
+	.progress-label {
+		font-size: 0.82em;
+		color: var(--accent);
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.7em;
+	}
+	.license-note {
+		font-size: 0.78em;
+		color: var(--text-faint);
+	}
+
+	.sec-head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1em;
+		margin: 0 0 1em;
+		padding-bottom: 0.6em;
+		border-bottom: 1px solid var(--border);
+	}
+	.sec-head h2 {
+		margin: 0;
+		font-size: 1.15em;
+		letter-spacing: 0.25em;
+	}
+	.sec-note {
+		font-size: 0.84em;
+		color: var(--text-faint);
+	}
+
+	.lec-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 0.8em;
+	}
+	.lec-card {
+		display: flex;
+		align-items: flex-start;
+		gap: 1.1em;
+		padding: 1.15em 1.35em;
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		background: var(--surface);
+		color: var(--text);
+		text-decoration: none;
+		transition:
+			border-color 0.25s var(--ease),
+			box-shadow 0.25s var(--ease),
+			transform 0.25s var(--ease);
+	}
+	a.lec-card:hover {
+		border-color: var(--border-strong);
+		box-shadow: var(--box-shadow);
+		transform: translateY(-2px);
+		color: var(--text);
+	}
+	.lec-no {
+		flex: none;
+		padding: 0.22em 0.65em;
+		margin-top: 0.15em;
+		border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+		border-radius: 3px;
+		background: var(--accent-weak);
+		color: var(--accent-strong);
+		font-family: var(--font-serif);
+		font-size: 0.82em;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+		letter-spacing: 0.05em;
+		white-space: nowrap;
+	}
+	.lec-body {
+		flex: 1;
+		min-width: 0;
+	}
+	.lec-meta {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 0.5em;
+		font-size: 0.78em;
+		color: var(--text-faint);
+		letter-spacing: 0.04em;
+	}
+	.flag {
+		padding: 0 0.5em;
+		border: 1px solid var(--border-strong);
+		border-radius: 3px;
+		font-size: 0.9em;
+		line-height: 1.55;
+		color: var(--text-soft);
+	}
+	.lec-body h3 {
+		margin: 0.25em 0 0.3em;
+		font-size: 1.1em;
+		line-height: 1.45;
+		transition: color 0.2s var(--ease);
+	}
+	a.lec-card:hover .lec-body h3 {
+		color: var(--accent-strong);
+	}
+	.lec-body p {
+		margin: 0 0 0.45em;
+		color: var(--text-soft);
+		font-size: 0.88em;
+		line-height: 1.7;
+	}
+	.tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.3em 0.9em;
+	}
+	.tags span {
+		font-size: 0.76em;
+		color: var(--text-faint);
+	}
+	.arrow {
+		align-self: center;
+		color: var(--text-faint);
+		opacity: 0;
+		transform: translateX(-6px);
+		transition:
+			opacity 0.25s var(--ease),
+			transform 0.25s var(--ease);
+	}
+	a.lec-card:hover .arrow {
+		opacity: 1;
+		transform: none;
+		color: var(--accent);
+	}
+
+	/* 尚未上架的讲次：淡墨虚线，克制预告 */
+	.lec-card.is-pending {
+		background: color-mix(in srgb, var(--surface) 50%, transparent);
+		border-style: dashed;
+	}
+	.lec-card.is-pending .lec-no {
+		background: transparent;
+		border-color: var(--border-strong);
+		color: var(--text-faint);
+	}
+	.lec-card.is-pending h3 {
+		color: var(--text-soft);
+		font-weight: 500;
+	}
+	.lec-card.is-pending p {
+		margin-bottom: 0;
+		color: var(--text-faint);
+	}
+	.pending-badge {
+		color: var(--text-faint);
+		letter-spacing: 0.08em;
+	}
+
+	@media (max-width: 640px) {
+		.series-head {
+			padding: 1.25em 1.2em;
+		}
+		.series-head h1 {
+			font-size: 1.5em;
+		}
+		.lec-card {
+			flex-direction: column;
+			gap: 0.55em;
+			padding: 1em 1.1em;
+		}
+		.arrow {
+			display: none;
+		}
+	}
+</style>

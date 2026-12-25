@@ -20,8 +20,8 @@ const profile = await getEntry('settings', 'profile');
 		}
 	</div>
 	<p class="license">
-		本站文章与 PDF 为个人结合相关资料的学习整理与创作，采用
-		<a href={LICENSE.url} target="_blank" rel="license noopener noreferrer">{LICENSE.name}</a>
+		本站文章与 PDF 为个人结合相关资料的学习整理与创作，采用{' '}
+		<a href={LICENSE.url} target="_blank" rel="license noopener noreferrer">{LICENSE.name}</a>{' '}
 		协议发布：<strong>仅限学习交流，严禁任何形式的商业使用</strong>；转载请署名并注明出处。
 	</p>
 	<p class="copy">&copy; {today.getFullYear()} {profile.data.name}</p>

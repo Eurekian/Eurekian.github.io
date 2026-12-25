@@ -1,10 +1,10 @@
 // 全站作品标题索引：搜索框「标题」模式的数据源。
 // 子串匹配在客户端完成，不依赖分词，因此标题搜索零漏报零误报。
 import { getCollection } from 'astro:content';
-import { COLLECTIONS } from '../consts';
+import { COLLECTIONS, SERIES } from '../consts';
 
 export async function GET() {
-	const items = (
+	const workItems = (
 		await Promise.all(
 			COLLECTIONS.map(async (c) => {
 				const entries = await getCollection(c.name, ({ data }) => !data.draft);
@@ -19,7 +19,14 @@ export async function GET() {
 		)
 	).flat();
 
-	return new Response(JSON.stringify({ items }), {
+	const seriesItems = SERIES.map((s) => ({
+		title: `${s.title}（专题总览）`,
+		url: `/series/${s.id}/`,
+		category: '专题',
+		description: s.description,
+	}));
+
+	return new Response(JSON.stringify({ items: [...seriesItems, ...workItems] }), {
 		headers: { 'Content-Type': 'application/json' },
 	});
 }

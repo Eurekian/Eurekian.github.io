@@ -9,15 +9,40 @@ export async function getStaticPaths() {
 		const sorted = (await getCollection(c.name, ({ data }) => !data.draft)).sort(
 			(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
 		);
+
+		// 同一专题内按 seriesOrder 升序串联上一讲 / 下一讲；非专题文章按发布时间倒序
+		const seriesGroups = new Map<string, typeof sorted>();
+		for (const entry of sorted) {
+			if (!entry.data.series) continue;
+			const list = seriesGroups.get(entry.data.series) ?? [];
+			list.push(entry);
+			seriesGroups.set(entry.data.series, list);
+		}
+		for (const list of seriesGroups.values()) {
+			list.sort((a, b) => {
+				const oa = a.data.seriesOrder ?? Number.MAX_SAFE_INTEGER;
+				const ob = b.data.seriesOrder ?? Number.MAX_SAFE_INTEGER;
+				return oa !== ob ? oa - ob : a.data.pubDate.valueOf() - b.data.pubDate.valueOf();
+			});
+		}
+
 		sorted.forEach((entry, i) => {
+			let prev = sorted[i - 1] ?? null;
+			let next = sorted[i + 1] ?? null;
+			if (entry.data.series) {
+				const list = seriesGroups.get(entry.data.series) ?? [];
+				const idx = list.findIndex((item) => item.id === entry.id);
+				prev = idx > 0 ? list[idx - 1] : null;
+				next = idx >= 0 && idx < list.length - 1 ? list[idx + 1] : null;
+			}
 			pages.push({
 				params: { collection: c.name, slug: entry.id },
 				props: {
 					collection: c.name,
 					label: c.label,
 					entry,
-					prev: sorted[i - 1] ?? null,
-					next: sorted[i + 1] ?? null,
+					prev,
+					next,
 				},
 			});
 		});

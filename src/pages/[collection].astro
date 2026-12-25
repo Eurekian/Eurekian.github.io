@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import WorkCard from '../components/WorkCard.astro';
-import { COLLECTIONS, SITE_TITLE } from '../consts';
+import { COLLECTIONS, getSeriesByCollection, SITE_TITLE } from '../consts';
 import { getCollection } from 'astro:content';
 
 export function getStaticPaths() {
@@ -14,6 +14,11 @@ const works = (await getCollection(meta.name, ({ data }) => !data.draft)).sort(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
 );
 const tags = [...new Set(works.flatMap((w) => w.data.tags))].sort();
+const seriesList = getSeriesByCollection(meta.name).map((s) => ({
+	...s,
+	publishedCount: works.filter((w) => w.data.series === s.id).length,
+	totalCount: s.syllabus.length,
+}));
 ---
 
 <Base wide title={`${meta.label} · ${SITE_TITLE}`} description={meta.description}>
@@ -24,6 +29,28 @@ const tags = [...new Set(works.flatMap((w) => w.data.tags))].sort();
 			<p class="desc">{meta.description} · {works.length} 篇</p>
 		</div>
 	</header>
+
+	{
+		seriesList.length > 0 && (
+			<section class="series-banner" aria-label={`${meta.label}专题`}>
+				{seriesList.map((s) => (
+					<div class="series-box">
+						<a class="series-entry" href={`/series/${s.id}/`}>
+							<span class="seal" aria-hidden="true">{s.seal}</span>
+							<div class="series-info">
+								<div class="series-kicker">
+									专题系列 · 已上架 {s.publishedCount} / {s.totalCount} 讲
+								</div>
+								<h2>{s.title}</h2>
+								<p>{s.description}</p>
+							</div>
+							<span class="series-go" aria-hidden="true">按讲次浏览 →</span>
+						</a>
+					</div>
+				))}
+			</section>
+		)
+	}
 
 	{
 		tags.length > 1 && (
@@ -53,3 +80,72 @@ const tags = [...new Set(works.flatMap((w) => w.data.tags))].sort();
 	}
 	<script is:inline src="/filter.js" defer></script>
 </Base>
+
+<style>
+	.series-banner {
+		display: grid;
+		gap: 0.8em;
+		margin-bottom: 1.6em;
+	}
+	.series-entry {
+		display: flex;
+		align-items: center;
+		gap: 1.1em;
+		padding: 1.15em 1.35em;
+		border: 1px solid var(--border);
+		border-left: 2.5px solid var(--accent);
+		border-radius: 0 var(--radius) var(--radius) 0;
+		background: var(--surface);
+		color: var(--text);
+		text-decoration: none;
+		transition:
+			border-color 0.25s var(--ease),
+			box-shadow 0.25s var(--ease),
+			transform 0.25s var(--ease);
+	}
+	.series-entry:hover {
+		border-color: var(--border-strong);
+		border-left-color: var(--accent-strong);
+		box-shadow: var(--box-shadow);
+		transform: translateY(-2px);
+		color: var(--text);
+	}
+	.series-entry .seal {
+		font-size: 1em;
+	}
+	.series-info {
+		flex: 1;
+		min-width: 0;
+	}
+	.series-kicker {
+		font-size: 0.78em;
+		color: var(--accent);
+		letter-spacing: 0.08em;
+		font-variant-numeric: tabular-nums;
+	}
+	.series-info h2 {
+		margin: 0.15em 0 0.2em;
+		font-size: 1.18em;
+		letter-spacing: 0.08em;
+	}
+	.series-info p {
+		margin: 0;
+		color: var(--text-soft);
+		font-size: 0.86em;
+		line-height: 1.65;
+	}
+	.series-go {
+		font-size: 0.84em;
+		color: var(--accent);
+		white-space: nowrap;
+	}
+	@media (max-width: 640px) {
+		.series-entry {
+			flex-wrap: wrap;
+		}
+		.series-go {
+			width: 100%;
+			text-align: right;
+		}
+	}
+</style>

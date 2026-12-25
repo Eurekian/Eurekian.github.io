@@ -2,7 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import FormattedDate from '../components/FormattedDate.astro';
 import Base from './Base.astro';
-import { GITHUB_HOME, LICENSE, SEAL_BY_LABEL } from '../consts';
+import { formatLectureNo, GITHUB_HOME, LICENSE, SEAL_BY_LABEL, SERIES_BY_ID } from '../consts';
 
 type WorkEntry = CollectionEntry<'math' | 'physics' | 'code' | 'essays'>;
 
@@ -15,7 +15,8 @@ interface Props {
 }
 
 const { entry, collection, label, prev, next } = Astro.props;
-const { title, description, pubDate, updatedDate, tags, math, githubUrl, pdfUrl } = entry.data;
+const { title, description, pubDate, updatedDate, tags, math, githubUrl, pdfUrl, series, seriesOrder } = entry.data;
+const seriesMeta = series ? SERIES_BY_ID[series] : undefined;
 
 // 阅读时长估算：去掉公式/代码/标记后按中文 ~400 字/分钟
 const plain = (entry.body ?? '')
@@ -28,7 +29,8 @@ const words = (plain.replace(/[\u4e00-\u9fff]/g, ' ').match(/[A-Za-z0-9]+/g) || 
 const minutes = Math.max(1, Math.round(cjk / 400 + words / 220));
 
 const pageURL = new URL(Astro.url.pathname, Astro.site).href;
-const starURL = githubUrl ?? GITHUB_HOME;
+const starURL = githubUrl ?? seriesMeta?.githubRepo ?? GITHUB_HOME;
+const hasRepo = Boolean(githubUrl || seriesMeta?.githubRepo);
 const citation = `${title}. Eurekian, ${pubDate.getFullYear()}. ${pageURL} （${LICENSE.name}，仅限学习交流，禁止商用）`;
 const seal = SEAL_BY_LABEL[label] ?? '文';
 ---
@@ -40,18 +42,32 @@ const seal = SEAL_BY_LABEL[label] ?? '文';
 	<article>
 		<header class="head">
 			<div class="meta">
-				<a class="label" href={`/${collection}`}><span class="seal" aria-hidden="true">{seal}</span>{label}</a>
-				<span aria-hidden="true">·</span>
-				<FormattedDate date={pubDate} />
-				{
-					updatedDate && (
-						<span class="updated">
-							（更新于 <FormattedDate date={updatedDate} />）
-						</span>
-					)
-				}
-				<span aria-hidden="true">·</span>
-				<span>约 {minutes} 分钟</span>
+				<span class="meta-group">
+					<a class="label" href={`/${collection}`}><span class="seal" aria-hidden="true">{seal}</span>{label}</a>
+					{
+						seriesMeta && (
+							<>
+								<span aria-hidden="true">/</span>
+								<a class="series-link" href={`/series/${seriesMeta.id}/`}>
+									{seriesMeta.title}
+									{seriesOrder ? ` · ${formatLectureNo(seriesOrder)}` : ''}
+								</a>
+							</>
+						)
+					}
+				</span>
+				<span class="meta-group">
+					<FormattedDate date={pubDate} />
+					{
+						updatedDate && (
+							<span class="updated">
+								（更新于 <FormattedDate date={updatedDate} />）
+							</span>
+						)
+					}
+					<span aria-hidden="true">·</span>
+					<span>约 {minutes} 分钟</span>
+				</span>
 			</div>
 			<h1>{title}</h1>
 			<p class="lede">{description}</p>
@@ -126,24 +142,40 @@ const seal = SEAL_BY_LABEL[label] ?? '文';
 					<h2>若有所得</h2>
 				</div>
 				<p>
-					如果这篇笔记对你的学习有一点帮助，欢迎到{githubUrl ? '对应的 GitHub 仓库' : ' GitHub '}点亮一颗 Star
+					如果这篇笔记对你的学习有一点帮助，欢迎到{hasRepo ? '对应的 GitHub 仓库' : ' GitHub '}点亮一颗 Star
 					——这是对持续整理与更新最好的鼓励。
 				</p>
 				<a class="btn primary" href={starURL} target="_blank" rel="noopener noreferrer">
 					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
 						<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9Z" />
 					</svg>
-					{githubUrl ? '前往仓库 Star' : '前往 GitHub'}
+					{hasRepo ? '前往仓库 Star' : '前往 GitHub'}
 				</a>
 			</div>
 		</section>
 
 		{
+			seriesMeta && (
+				<div class="series-nav" data-pagefind-ignore>
+					<span>
+						所属专题：<strong>{seriesMeta.title}</strong>
+						{seriesOrder ? `（${formatLectureNo(seriesOrder)} / 共 ${seriesMeta.syllabus.length} 讲）` : ''}
+					</span>
+					<a href={`/series/${seriesMeta.id}/`}>查看完整专题目录 →</a>
+				</div>
+			)
+		}
+
+		{
 			(prev || next) && (
-				<nav class="pager" aria-label="相邻作品">
+				<nav class="pager" aria-label={seriesMeta ? '专题相邻讲次' : '相邻作品'}>
 					{prev ? (
 						<a href={`/${collection}/${prev.id}/`}>
-							<span class="dir">← 上一篇</span>
+							<span class="dir">
+								{seriesMeta && prev.data.seriesOrder
+									? `← 上一讲 · ${formatLectureNo(prev.data.seriesOrder)}`
+									: '← 上一篇'}
+							</span>
 							<span class="t">{prev.data.title}</span>
 						</a>
 					) : (
@@ -151,7 +183,11 @@ const seal = SEAL_BY_LABEL[label] ?? '文';
 					)}
 					{next ? (
 						<a class="next" href={`/${collection}/${next.id}/`}>
-							<span class="dir">下一篇 →</span>
+							<span class="dir">
+								{seriesMeta && next.data.seriesOrder
+									? `下一讲 · ${formatLectureNo(next.data.seriesOrder)} →`
+									: '下一篇 →'}
+							</span>
 							<span class="t">{next.data.title}</span>
 						</a>
 					) : (
@@ -174,10 +210,16 @@ const seal = SEAL_BY_LABEL[label] ?? '文';
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.55em;
+		gap: 0.45em 0.9em;
 		font-size: 0.84em;
 		color: var(--text-faint);
 		letter-spacing: 0.04em;
+	}
+	.meta-group {
+		display: inline-flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5em;
 	}
 	.meta .label {
 		display: inline-flex;
@@ -186,6 +228,17 @@ const seal = SEAL_BY_LABEL[label] ?? '文';
 		color: var(--accent);
 		font-weight: 600;
 		text-decoration: none;
+	}
+	.meta .series-link {
+		padding: 0.08em 0.6em;
+		border-radius: 3px;
+		background: var(--accent-weak);
+		color: var(--accent-strong);
+		text-decoration: none;
+		transition: background 0.2s var(--ease);
+	}
+	.meta .series-link:hover {
+		background: color-mix(in srgb, var(--accent) 18%, transparent);
 	}
 	h1 {
 		margin: 0.55em 0 0.45em;
@@ -326,6 +379,29 @@ const seal = SEAL_BY_LABEL[label] ?? '文';
 		font-size: 1.05em;
 	}
 
+	.series-nav {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.6em 1.2em;
+		margin-top: 2em;
+		padding: 0.8em 1.15em;
+		border: 1px solid var(--border);
+		border-left: 2.5px solid var(--accent);
+		border-radius: 0 var(--radius) var(--radius) 0;
+		background: var(--surface);
+		font-size: 0.86em;
+		color: var(--text-soft);
+	}
+	.series-nav strong {
+		color: var(--text);
+	}
+	.series-nav a {
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
 	.pager {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
@@ -420,7 +496,30 @@ const seal = SEAL_BY_LABEL[label] ?? '文';
 		}
 	}
 	@media (max-width: 560px) {
-		.pager {
+		.series-nav {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.6em 1.2em;
+		margin-top: 2em;
+		padding: 0.8em 1.15em;
+		border: 1px solid var(--border);
+		border-left: 2.5px solid var(--accent);
+		border-radius: 0 var(--radius) var(--radius) 0;
+		background: var(--surface);
+		font-size: 0.86em;
+		color: var(--text-soft);
+	}
+	.series-nav strong {
+		color: var(--text);
+	}
+	.series-nav a {
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	.pager {
 			grid-template-columns: 1fr;
 		}
 		.pager .next {

@@ -10,15 +10,17 @@ interface Props {
 	/** 宽版布局（首页等）；作品详情用 Work.astro 自行控制 */
 	wide?: boolean;
 	type?: 'website' | 'article';
+	/** 专属分享卡片路径（public 下，缺省使用 /og-card.png） */
+	image?: string;
 }
 
-const { title, description, wide = false, type = 'website' } = Astro.props;
+const { title, description, wide = false, type = 'website', image } = Astro.props;
 ---
 
 <!doctype html>
 <html lang="zh-CN">
 	<head>
-		<BaseHead title={title} description={description} type={type} />
+		<BaseHead title={title} description={description} type={type} image={image} />
 		<script is:inline src="/theme.js"></script>
 		<!-- GoatCounter 浏览统计（自托管脚本，无 cookie；localhost 自动不打点） -->
 		<script is:inline data-goatcounter="https://eurekian.goatcounter.com/count" async src="/gc/count.js"></script>

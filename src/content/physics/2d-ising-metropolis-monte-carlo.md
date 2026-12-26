@@ -6,7 +6,7 @@ tags:
   - 计算物理
   - 蒙特卡罗
   - Metropolis
-  - Ising模型
+  - Ising 模型
   - 有限尺寸标度
   - Python
 series: quantum-computational-physics

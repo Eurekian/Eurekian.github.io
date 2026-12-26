@@ -26,10 +26,32 @@ const seriesCards = SERIES.map((s) => {
 		totalCount: s.syllabus.length,
 	};
 });
-const recent = groups
+const allSorted = groups
 	.flatMap((g) => g.entries.map((entry) => ({ entry, group: g })))
-	.sort((a, b) => b.entry.data.pubDate.valueOf() - a.entry.data.pubDate.valueOf())
-	.slice(0, 5);
+	.sort((a, b) => b.entry.data.pubDate.valueOf() - a.entry.data.pubDate.valueOf());
+
+// 首页「近作」均衡展示：同一专题最多占 3 席，避免单一长专题挤出其他分类作品
+const RECENT_LIMIT = 5;
+const MAX_PER_SERIES = 3;
+const seriesUsed = new Map<string, number>();
+const recent: typeof allSorted = [];
+const overflow: typeof allSorted = [];
+for (const item of allSorted) {
+	const sid = item.entry.data.series;
+	if (sid) {
+		const used = seriesUsed.get(sid) ?? 0;
+		if (used >= MAX_PER_SERIES) {
+			overflow.push(item);
+			continue;
+		}
+		seriesUsed.set(sid, used + 1);
+	}
+	recent.push(item);
+	if (recent.length >= RECENT_LIMIT) break;
+}
+if (recent.length < RECENT_LIMIT) {
+	recent.push(...overflow.slice(0, RECENT_LIMIT - recent.length));
+}
 const github = profile.socials.find((s) => /github/i.test(s.label) || /github\.com/.test(s.url));
 ---
 

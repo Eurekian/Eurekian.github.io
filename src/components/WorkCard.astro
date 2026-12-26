@@ -15,7 +15,7 @@ const seal = SEAL_BY_LABEL[collectionLabel] ?? '文';
 const seriesMeta = series ? SERIES_BY_ID[series] : undefined;
 ---
 
-<a class="card" href={href} data-tags={tags.join(' ')}>
+<a class="card" href={href} data-tags={JSON.stringify(tags)}>
 	<span class="seal" aria-hidden="true">{seal}</span>
 	<div class="body">
 		<div class="meta">

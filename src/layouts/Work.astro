@@ -1,4 +1,6 @@
 ---
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import type { CollectionEntry } from 'astro:content';
 import FormattedDate from '../components/FormattedDate.astro';
 import Base from './Base.astro';
@@ -32,10 +34,14 @@ const pageURL = new URL(Astro.url.pathname, Astro.site).href;
 const starURL = githubUrl ?? seriesMeta?.githubRepo ?? GITHUB_HOME;
 const hasRepo = Boolean(githubUrl || seriesMeta?.githubRepo);
 const citation = `${title}. Eurekian, ${pubDate.getFullYear()}. ${pageURL} （${LICENSE.name}，仅限学习交流，禁止商用）`;
+const hasImages = /!\[[^\]]*\]\([^)]+\)|<img\b/i.test(entry.body ?? '');
+const interactHints = [math ? '双击公式复制 LaTeX' : '', hasImages ? '点击图表放大' : ''].filter(Boolean);
 const seal = SEAL_BY_LABEL[label] ?? '文';
+const customOgPath = `/og/${collection}/${entry.id}.png`;
+const ogImage = existsSync(join(process.cwd(), 'public', customOgPath)) ? customOgPath : undefined;
 ---
 
-<Base wide title={title} description={description} type="article">
+<Base wide title={title} description={description} type="article" image={ogImage}>
 	<Fragment slot="head">
 		{math && <link rel="stylesheet" href="/katex/katex.min.css" />}
 	</Fragment>
@@ -101,6 +107,13 @@ const seal = SEAL_BY_LABEL[label] ?? '文';
 						)}
 						<span class="dl-note">仅供个人学习 · 禁止商用（{LICENSE.name}）</span>
 					</div>
+				)
+			}
+			{
+				interactHints.length > 0 && (
+					<p class="interact-hint" data-pagefind-ignore>
+						<span aria-hidden="true">·</span> {interactHints.join(' · ')}
+					</p>
 				)
 			}
 		</header>
@@ -272,6 +285,13 @@ const seal = SEAL_BY_LABEL[label] ?? '文';
 	.dl-note {
 		font-size: 0.78em;
 		color: var(--text-faint);
+	}
+	.interact-hint {
+		margin: 1em 0 0;
+		font-size: 0.76em;
+		color: var(--text-faint);
+		letter-spacing: 0.05em;
+		opacity: 0.85;
 	}
 	.body {
 		display: grid;
@@ -496,30 +516,7 @@ const seal = SEAL_BY_LABEL[label] ?? '文';
 		}
 	}
 	@media (max-width: 560px) {
-		.series-nav {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.6em 1.2em;
-		margin-top: 2em;
-		padding: 0.8em 1.15em;
-		border: 1px solid var(--border);
-		border-left: 2.5px solid var(--accent);
-		border-radius: 0 var(--radius) var(--radius) 0;
-		background: var(--surface);
-		font-size: 0.86em;
-		color: var(--text-soft);
-	}
-	.series-nav strong {
-		color: var(--text);
-	}
-	.series-nav a {
-		text-decoration: none;
-		white-space: nowrap;
-	}
-
-	.pager {
+		.pager {
 			grid-template-columns: 1fr;
 		}
 		.pager .next {

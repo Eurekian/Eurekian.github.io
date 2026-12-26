@@ -1,4 +1,6 @@
 ---
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import Base from '../../layouts/Base.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 import { COLLECTIONS, formatLectureNo, LICENSE, SERIES, SITE_TITLE } from '../../consts';
@@ -36,9 +38,11 @@ const extraPublished = published.filter(
 const totalCount = seriesMeta.syllabus.length + extraPublished.length;
 const publishedCount = published.length;
 const progressPct = totalCount > 0 ? Math.round((publishedCount / totalCount) * 100) : 0;
+const customOgPath = `/og/series/${seriesMeta.id}.png`;
+const ogImage = existsSync(join(process.cwd(), 'public', customOgPath)) ? customOgPath : undefined;
 ---
 
-<Base wide title={`${seriesMeta.title} · ${SITE_TITLE}`} description={seriesMeta.description}>
+<Base wide title={`${seriesMeta.title} · ${SITE_TITLE}`} description={seriesMeta.description} image={ogImage}>
 	<nav class="crumb" aria-label="面包屑导航">
 		<a href={`/${parentMeta.name}`}>{parentMeta.label}</a>
 		<span aria-hidden="true">/</span>

@@ -4,7 +4,9 @@
 //   3. 代码块一键复制
 //   4. 「复制引用信息」按钮（data-copy-text）
 //   5. 双击 KaTeX 公式复制 LaTeX 源码
-//   6. 长文返回顶部按钮
+//   6. 点击图表放大灯箱
+//   7. 宽表格横向滚动渐隐阴影提示
+//   8. 长文返回顶部按钮
 (function () {
 	'use strict';
 
@@ -181,7 +183,142 @@
 			});
 		});
 
-		/* ---------- 6. 长文返回顶部按钮 ---------- */
+		/* ---------- 6. 点击图表放大灯箱 ---------- */
+		var proseImgs = document.querySelectorAll('.prose img');
+		if (proseImgs.length > 0 && typeof HTMLDialogElement !== 'undefined') {
+			var lbDialog = null;
+			var lbImg = null;
+			var lbCap = null;
+			function ensureLightbox() {
+				if (lbDialog) return lbDialog;
+				lbDialog = document.createElement('dialog');
+				lbDialog.className = 'img-lightbox';
+				lbDialog.setAttribute('aria-label', '放大查看图表');
+
+				var frame = document.createElement('div');
+				frame.className = 'img-lightbox-frame';
+
+				var closeBtn = document.createElement('button');
+				closeBtn.type = 'button';
+				closeBtn.className = 'img-lightbox-close';
+				closeBtn.setAttribute('aria-label', '关闭放大图');
+				closeBtn.textContent = '×';
+				closeBtn.addEventListener('click', function () {
+					lbDialog.close();
+				});
+
+				lbImg = document.createElement('img');
+				lbImg.className = 'img-lightbox-img';
+				lbImg.addEventListener('click', function () {
+					lbDialog.close();
+				});
+
+				lbCap = document.createElement('p');
+				lbCap.className = 'img-lightbox-cap';
+
+				frame.appendChild(closeBtn);
+				frame.appendChild(lbImg);
+				frame.appendChild(lbCap);
+				lbDialog.appendChild(frame);
+
+				lbDialog.addEventListener('click', function (e) {
+					if (e.target === lbDialog) lbDialog.close();
+				});
+				document.body.appendChild(lbDialog);
+				return lbDialog;
+			}
+
+			function findCaptionNode(img) {
+				var next = img.nextElementSibling;
+				if (next && (next.tagName === 'EM' || next.tagName === 'FIGCAPTION')) return next;
+				var fig = img.closest ? img.closest('figure') : null;
+				if (fig) {
+					var fc = fig.querySelector('figcaption');
+					if (fc) return fc;
+				}
+				return null;
+			}
+
+			function openLightbox(img) {
+				var dlg = ensureLightbox();
+				lbImg.src = img.currentSrc || img.src;
+				lbImg.alt = img.alt || '';
+				lbCap.textContent = '';
+				var capNode = findCaptionNode(img);
+				if (capNode) {
+					Array.prototype.forEach.call(capNode.childNodes, function (n) {
+						lbCap.appendChild(n.cloneNode(true));
+					});
+					lbCap.hidden = false;
+				} else if (img.alt) {
+					lbCap.textContent = img.alt;
+					lbCap.hidden = false;
+				} else {
+					lbCap.hidden = true;
+				}
+				if (!dlg.open) dlg.showModal();
+			}
+
+			proseImgs.forEach(function (img) {
+				img.classList.add('zoomable');
+				img.setAttribute('tabindex', '0');
+				img.setAttribute('role', 'button');
+				img.setAttribute('aria-label', img.alt ? '放大查看：' + img.alt : '放大查看图表');
+				img.setAttribute('title', '点击放大查看');
+				img.addEventListener('click', function () {
+					openLightbox(img);
+				});
+				img.addEventListener('keydown', function (e) {
+					if (e.key === 'Enter' || e.key === ' ') {
+						e.preventDefault();
+						openLightbox(img);
+					}
+				});
+			});
+		}
+
+		/* ---------- 7. 宽表格横向滚动渐隐阴影提示 ---------- */
+		var proseTables = document.querySelectorAll('.prose table');
+		if (proseTables.length > 0) {
+			var tableWraps = [];
+			proseTables.forEach(function (table) {
+				if (table.closest && table.closest('.table-wrap')) return;
+				var wrap = document.createElement('div');
+				wrap.className = 'table-wrap';
+				var scroller = document.createElement('div');
+				scroller.className = 'table-scroll';
+				table.parentNode.insertBefore(wrap, table);
+				scroller.appendChild(table);
+				wrap.appendChild(scroller);
+
+				var sync = function () {
+					var maxScroll = scroller.scrollWidth - scroller.clientWidth;
+					wrap.classList.toggle('can-scroll-left', scroller.scrollLeft > 2);
+					wrap.classList.toggle('can-scroll-right', maxScroll > 2 && scroller.scrollLeft < maxScroll - 2);
+				};
+				scroller.addEventListener('scroll', sync, { passive: true });
+				tableWraps.push(sync);
+				sync();
+			});
+			if (tableWraps.length > 0) {
+				window.addEventListener(
+					'resize',
+					function () {
+						tableWraps.forEach(function (fn) {
+							fn();
+						});
+					},
+					{ passive: true }
+				);
+				window.addEventListener('load', function () {
+					tableWraps.forEach(function (fn) {
+						fn();
+					});
+				});
+			}
+		}
+
+		/* ---------- 8. 长文返回顶部按钮 ---------- */
 		var topBtn = document.getElementById('back-to-top');
 		if (topBtn) {
 			var topTicking = false;

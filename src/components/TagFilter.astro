@@ -1,0 +1,54 @@
+---
+interface Props {
+	/** 所有作品的标签（扁平数组，保留重复以统计频次） */
+	allTags: string[];
+	/** 默认展示的高频标签数量，其余折叠至「展开全部」 */
+	limit?: number;
+	/** 至少包含多少个不同标签才渲染筛选栏 */
+	minTags?: number;
+}
+
+const { allTags, limit = 9, minTags = 2 } = Astro.props;
+
+const counts = new Map<string, number>();
+for (const t of allTags) {
+	counts.set(t, (counts.get(t) ?? 0) + 1);
+}
+
+const sortedTags = [...counts.entries()]
+	.sort((a, b) => (b[1] !== a[1] ? b[1] - a[1] : a[0].localeCompare(b[0], 'zh-CN')))
+	.map(([tag]) => tag);
+
+const extraCount = Math.max(0, sortedTags.length - limit);
+---
+
+{
+	sortedTags.length >= minTags && (
+		<div class="tag-filter" role="group" aria-label="按标签筛选">
+			<button type="button" class="tag-chip active" data-tag="all" aria-pressed="true">
+				全部
+			</button>
+			{sortedTags.map((t, idx) => (
+				<button
+					type="button"
+					class:list={['tag-chip', { 'tag-extra': idx >= limit }]}
+					data-tag={t}
+					aria-pressed="false"
+				>
+					{t}
+				</button>
+			))}
+			{extraCount > 0 && (
+				<button
+					type="button"
+					class="tag-chip tag-more"
+					data-tag-expand
+					data-more-count={String(extraCount)}
+					aria-expanded="false"
+				>
+					展开全部 (+{extraCount})
+				</button>
+			)}
+		</div>
+	)
+}
